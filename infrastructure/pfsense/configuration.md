@@ -5,11 +5,9 @@
 **Baseline:** Phase 1 — 25 November 2026  
 **Status:** IPv4 interfaces, outbound NAT and baseline filtering configured; selected DMZ and management flows validated.
 
-## 1. Configuration objectives
+## 1. Scope
 
-Provide predictable routing and shared network services while enforcing explicit permissions between the lab zones. Preserve management access during changes, restrict unnecessary exposure and collect useful firewall evidence for future SIEM ingestion.
-
-This document records the implemented interface and policy baseline and the intended service settings used during configuration. Where exact GUI values have not been captured, they are identified as rebuild targets rather than verified runtime values. The [firewall policy](../../architecture/firewall-policy.md) is the authoritative rule inventory.
+Configure FW01's interfaces, NAT, DNS, NTP and restricted management. Values not captured from the GUI are marked as rebuild targets. The [firewall policy](../../architecture/firewall-policy.md) is the authoritative rule inventory.
 
 ## 2. Initial system settings
 
@@ -97,7 +95,7 @@ In **Services > DNS Resolver > General Settings**, the rebuild target is:
 
 With this configuration, Unbound resolves client queries using the DNS hierarchy rather than relying on the forwarding server list. Interface pass rules restrict clients to DNS on their own gateway (TCP/UDP 53). Review resolver access controls and listener scope if the topology changes; the WAN-facing listener must not be publicly reachable.
 
-Validated behavior: WEB01 used `10.10.20.1` as its DNS server and successfully resolved external names. Direct UDP DNS to `1.1.1.1:53` timed out and was logged as blocked. This is not proof of blocking DNS-over-HTTPS or all other DNS transports.
+Verify DNS through NET-003 and direct external UDP DNS blocking through NET-008 in the [acceptance report](../../validation/network-acceptance-tests.md).
 
 ## 6. NTP service
 
@@ -122,7 +120,7 @@ chronyc -n sources -v
 chronyc tracking
 ```
 
-The operator confirmed the pfSense NTP checks. WEB01 later reported selected source `10.10.20.1`, reach `377` (octal, eight successful recent polls), normal leap status and root dispersion of approximately 6.49 ms. These are point-in-time observations, not continuous time-quality guarantees. Future Active Directory members will follow the domain time hierarchy.
+The Windows NTP check was reported working; WEB01 synchronization is documented in NET-005 in the [acceptance report](../../validation/network-acceptance-tests.md). Future domain members will follow the Active Directory time hierarchy.
 
 ## 7. Management hardening and firewall rules
 
@@ -136,24 +134,11 @@ The IP restriction is not a substitute for authentication. Keep management crede
 
 If management access is lost, use the VMware console. Console option 2 can restore the LAN address and anti-lockout protection; configuration history or a known-good backup may also be used. Reapply the restrictive management policy after recovery. Inspect existing states when testing rule changes, as existing sessions can survive a ruleset update.
 
-## 8. Validation and evidence
+## 8. Verification
 
-| Check | Result / evidence |
-|---|---|
-| Interface status and assignments | 5/5 up; expected IPv4 configuration observed |
-| Automatic outbound NAT | Screenshot reviewed; four lab subnets covered |
-| WEB01 routing and Internet HTTPS | Confirmed by operator |
-| DNS through pfSense | WEB01 resolver output observed |
-| NTP through pfSense | Windows check reported working; WEB01 Chrony output observed |
-| SOC management HTTPS | SOC-01 pass log observed after anti-lockout removal |
-| DMZ access to firewall HTTPS | Blocked; DMZ-03 log matched client timeout |
-| DMZ access to SOC management host | Blocked; DMZ-04 log matched client timeout |
-| External UDP DNS from DMZ | Blocked; default-deny log matched dig timeout |
-| Rule logging | Matching events recorded for the tested blocked flows |
+Verify **Status > Interfaces** (all five reported up), automatic outbound NAT (four subnets observed), and the firewall log after opening a fresh management session. Run the [network acceptance tests](../../validation/network-acceptance-tests.md) from the endpoints for service access and policy enforcement.
 
-Use **Diagnostics > Ping** and **Diagnostics > DNS Lookup** to troubleshoot firewall-originated connectivity. These tests alone do not validate client transit traffic. Use endpoint tests and **Status > System Logs > Firewall** together to attribute routed traffic outcomes to the actual firewall policy. ICMP from endpoints is not explicitly permitted in the baseline, so ping failure alone is not evidence of broken Internet access.
-
-Full USERS, RED, SOC01, WAN and IPv6 validation remains pending. No detection engine, centralized log collector or automated response is claimed operational.
+Use **Diagnostics > Ping** and **Diagnostics > DNS Lookup** for firewall-originated connectivity. These do not validate client transit traffic. The baseline does not permit general endpoint ICMP. Full USERS, SOC01, RED, WAN and IPv6 validation remains pending.
 
 ## 9. Backup and recovery
 

@@ -111,39 +111,24 @@ Unsolicited inbound WAN connections to internal endpoints are denied by design. 
 
 ## 6. NAT and infrastructure services
 
-Automatic outbound NAT is configured on FW01 and covers the four internal IPv4 subnets. The VMware NAT network (VMnet8) provides a second translation layer. A NAT rule changes addresses; it does not authorize a flow.
+Automatic outbound NAT covers the four internal IPv4 subnets. DNS and NTP are permitted to each authorized zone's gateway. NAT and service settings are recorded in [FW01 configuration](../infrastructure/pfsense/configuration.md). Translation does not grant permission.
 
-Internal clients use pfSense as their initial DNS resolver and NTP server. Local service pass rules are deliberately placed above the firewall-address and private-network blocks. The observed WEB01 time source is `10.10.20.1`. The management host retains its normal physical-network Internet connection and does not use FW01 as its default gateway.
+## 7. Validation
 
-## 7. Validation evidence
+The [network acceptance report](../validation/network-acceptance-tests.md) contains the authoritative test procedures, results and firewall event timeline.
 
-Evidence recorded on 25 November 2026 consists of operator-provided console outputs, screenshots, firewall logs and confirmations. The tests are limited to the deployed WEB01 and administration host; they do not demonstrate exhaustive policy coverage.
+| Control | Test / evidence |
+|---|---|
+| SOC-01 — authorized administration | E04, supporting management pass event |
+| DMZ-01 — local DNS | NET-003 |
+| DMZ-02 — local NTP | NET-005 |
+| DMZ-05 — outbound HTTPS | NET-004 |
+| DMZ-03 — unauthorized firewall management | NET-006 |
+| DMZ-04 — private network blocking | NET-007 |
+| Implicit IPv4 default deny | NET-008 |
+| Firewall log attribution | NET-009 |
 
-| Test | Source | Destination | Expected / observed disposition | Evidence |
-|---|---|---|---|---|
-| Firewall management access | 10.10.30.254 | 10.10.30.1 TCP 443 | Pass — SOC-01 | Firewall pass log and working web administration |
-| Local DNS | WEB01 | 10.10.20.1 port 53 | Pass — resolution successful | `resolvectl` output |
-| Local NTP | WEB01 | 10.10.20.1 UDP 123 | Pass — synchronized | `chronyc` selected source, reach 377 |
-| Internet HTTPS | WEB01 | ubuntu.com TCP 443 | Pass — HTTP response | Operator confirmation |
-| Unauthorized management | WEB01 | 10.10.20.1 TCP 443 | Block — DMZ-03 | curl timeout and matching firewall log |
-| DMZ-to-SOC access | WEB01 | 10.10.30.254 TCP 80 | Block — DMZ-04 | curl timeout and matching firewall log |
-| Direct external DNS | WEB01 | 1.1.1.1 UDP 53 | Block — default deny | dig timeout and matching firewall log |
-
-Reproduction commands for the negative tests (run from WEB01):
-
-```bash
-curl -kI --connect-timeout 5 https://10.10.20.1
-curl -I --connect-timeout 5 http://10.10.30.254
-dig @1.1.1.1 ubuntu.com +time=3 +tries=1
-```
-
-Filter **Status > System Logs > Firewall** by source `10.10.20.10` and the corresponding destination and port. A client timeout alone does not prove a firewall block; the matching log supplies attribution. Multiple TCP SYN retransmissions with the same connection tuple should not automatically be counted as separate connections or security incidents.
-
-WEB01 passed nine network acceptance tests in total. The detailed acceptance report and supporting evidence will be maintained separately. Tests from USERS, SOC01 and RED, inbound WAN tests, and IPv6 policy checks remain pending.
-
-### Observation: unexpected background traffic
-
-During initial WEB01 setup, the firewall logged denied TCP connections to external destinations on port 4460. These were consistent with Ubuntu's default Chrony NTS configuration (NTS key establishment). The observed entries preceded the later internal NTP validation. WEB01 subsequently selected the local pfSense source and reached eight successful recent polls (octal reach register `377`). No new external NTS allowance was added. The attribution is consistent with the configuration and timing, not proven by process-level network telemetry.
+The tests apply to WEB01 and selected management traffic. The negative administration check from a second SOC endpoint and full RED/WAN/IPv6 validation remain pending. See [WEB01 configuration](../infrastructure/web01/configuration.md) for the unexpected TCP 4460 traffic investigation.
 
 ## 8. Security limitations and planned improvements
 
@@ -160,7 +145,7 @@ During initial WEB01 setup, the firewall logged denied TCP connections to extern
 
 For each new permitted flow, record its source, destination, protocol, port, purpose, duration (if temporary), rule placement and expected tests. Prefer exact endpoint aliases and required ports over broad zone-to-zone permissions. Enable logging where it provides useful evidence, considering noise and storage costs.
 
-Before modifying management access or applying substantial changes, preserve a local pfSense configuration backup. Keep raw XML, credentials and other sensitive exports outside the public repository. A VMware recovery snapshot named `FW01-01-Network-Firewall-Baseline` was created after initial firewall validation; a snapshot is not an independent backup.
+Before modifying management access or applying substantial changes, preserve a local pfSense configuration backup. Keep raw XML, credentials and other sensitive exports outside the public repository. See [VMware recovery strategy](../infrastructure/vmware/virtual-networks.md) for the baseline snapshot and its limitations.
 
 After a change, test both the newly authorized path and related paths that must remain blocked. Confirm the matching rule in firewall logs when applicable. Update this document, the acceptance report and relevant architecture records in the same Git change. Revisit temporary allowances and remove them when the task is complete.
 

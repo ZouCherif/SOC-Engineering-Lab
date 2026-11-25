@@ -30,28 +30,19 @@ Resource values follow the agreed virtualization baseline; the exact disk provis
 
 ## 3. Installation procedure
 
-1. Obtain an official Ubuntu Server AMD64 ISO. To reproduce this baseline, select the 26.04 LTS release and verify the downloaded image against the vendor checksum.
-2. Create a new VM in VMware using **I will install the operating system later**, with Linux / Ubuntu 64-bit as the guest type.
-3. Apply the resource allocation above and attach the ISO to the virtual CD/DVD drive.
-4. Set the single NIC to **Custom: Specific virtual network → VMnet3**, with **Connect at power on** enabled. Do not add a NAT or bridged adapter.
-5. Start the VM and select **Try or Install Ubuntu Server**. Use the installer network configuration below.
-6. Complete storage and local account setup. Reboot from the virtual disk and disconnect the ISO.
+Follow Canonical's [Ubuntu Server installation guide](https://ubuntu.com/tutorials/install-ubuntu-server) using official AMD64 media and verify its checksum. Create the VM with the specification above and connect its single adapter to VMnet3 before booting. FW01 must be operational.
 
-The following were the selected rebuild targets in the installation plan; the exact installer selections were not all captured:
+Lab-specific installer choices (rebuild targets where the exact selections were not captured):
 
-| Installer option | Rebuild target |
+| Setting | Rebuild target |
 |---|---|
-| Language / keyboard | English / French AZERTY |
-| Installation type | Ubuntu Server |
-| Proxy | None |
-| Archive mirror | Default |
-| Storage | Entire virtual disk, without LVM or disk encryption for this baseline |
 | Hostname | web01 |
-| Local administration | Dedicated local account with a unique password |
-| OpenSSH server | Not selected initially |
-| Optional snaps / Ubuntu Pro | No additional selections initially |
+| Storage | Entire virtual disk, without LVM or disk encryption |
+| Local administration | Dedicated account with unique password |
+| OpenSSH server | Not selected initially; console administration |
+| Optional packages | No additional snaps or Ubuntu Pro selection |
 
-The unencrypted disk and console-only management are intentional lab simplifications, not general production hardening recommendations. Verify actual disk layout and listening services before relying on these assumptions.
+The storage and administration choices are lab simplifications, not production hardening recommendations. Verify actual disk layout and listening services. Reboot from the virtual disk and disconnect the ISO.
 
 ## 4. Static network configuration during installation
 
@@ -85,15 +76,13 @@ sudo apt upgrade -y
 sudo apt install -y curl dnsutils
 ```
 
-The installed Ubuntu version was verified in console output. The operator confirmed the address, default gateway and outbound HTTPS; successful DNS resolution and use of the diagnostic tools were also observed. The package commands are provided for reproduction; the full installed-package and update inventory has not been captured.
+The release was verified in console output. Package commands are for reproduction; the full package inventory was not captured. See the [acceptance report](../../validation/network-acceptance-tests.md) for observed connectivity.
 
 For network configuration and time synchronization, see [WEB01 configuration](configuration.md). For the firewall rules, see [Firewall policy](../../architecture/firewall-policy.md).
 
 ## 6. Recovery milestone
 
-After the nine network acceptance tests passed, a clean snapshot named `WEB01-01-Clean-Network-Validated` was created, according to the operator. It provides a rollback point before deploying additional services. Restore behavior has not been tested, and snapshots do not replace independent backups.
-
-See [Virtualization infrastructure](../vmware/virtual-networks.md) for the snapshot procedure and limitations.
+The WEB01 clean-network snapshot is recorded in the [snapshot inventory](../vmware/virtual-networks.md). Run the [acceptance tests](../../validation/network-acceptance-tests.md) after configuration and before introducing additional services.
 
 ## 7. References
 

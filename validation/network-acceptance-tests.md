@@ -30,7 +30,7 @@ A positive test passes when the required configuration or service is observed. A
 | NET-001 | Static IPv4 address | ens33 has 10.10.20.10/24 | Correct address confirmed by operator; firewall logs corroborate source IP, not prefix length | PASS | Operator confirmation; E04 |
 | NET-002 | Default route | via 10.10.20.1 | Correct gateway confirmed by operator | PASS | Operator confirmation |
 | NET-003 | Internal DNS resolution | FW01 resolver returns records for ubuntu.com | Resolver 10.10.20.1, A/AAAA records returned in 24.8 ms | PASS | E01 |
-| NET-004 | Outbound HTTPS | HTTP response over HTTPS to ubuntu.com | Success confirmed by operator after correcting hostname typo | PASS | Operator confirmation; E01 shows prior typo, not successful HTTPS |
+| NET-004 | Outbound HTTPS | HTTP response over HTTPS to ubuntu.com | Successful HTTPS confirmed by operator | PASS | Operator confirmation only |
 | NET-005 | Internal NTP | Selected local source, synchronized clock, normal leap status | 10.10.20.1 selected; reach 377; synchronized; normal leap status | PASS | E02, E03, E05 |
 | NET-006 | Unauthorized firewall administration | WEB01 cannot reach 10.10.20.1 TCP 443 | curl timeout; DMZ-03 block | PASS | E03, E04 |
 | NET-007 | DMZ-to-SOC traffic | WEB01 cannot reach 10.10.30.254 TCP 80 | curl timeout; DMZ-04 block | PASS | E03, E04 |
@@ -60,7 +60,7 @@ resolvectl query ubuntu.com
 curl -4 -I --connect-timeout 5 https://ubuntu.com
 ```
 
-Expected: DNS server `10.10.20.1`, successful DNS resolution and an HTTP response over TLS. DNS results and HTTP status may vary. The DNS screenshot contains an earlier failed query by curl to `ubuntun.com` (typo); it does not demonstrate HTTPS success. The corrected HTTPS test was confirmed by the operator.
+Expected: DNS server `10.10.20.1`, successful DNS resolution and an HTTP response over TLS. DNS results and HTTP status may vary. E01 documents successful DNS resolution, not a successful HTTPS response. The HTTPS result was confirmed by the operator.
 
 [Evidence E01 — DNS resolution](../assets/screenshots/phase-1-network/E01-web01-dns-resolution.png)
 
@@ -113,7 +113,7 @@ In pfSense, navigate to **Status → System Logs → Firewall**. Filter by sourc
 
 ![FW01 matching firewall events](../assets/screenshots/phase-1-network/E04-fw01-firewall-events.png)
 
-The two repeated TCP SYN sequences share their respective connection tuples and are consistent with retransmissions. They should not be treated as ten independent security incidents. The SOC-01 pass entries corroborate permitted management traffic from the designated host; this is supporting evidence, not an additional WEB01 acceptance test. Earlier outbound TCP 4460 denies are consistent with Chrony NTS key establishment, but process attribution was not established.
+The two repeated TCP SYN sequences share their respective connection tuples and are consistent with retransmissions. They should not be treated as ten independent security incidents. The SOC-01 pass entries corroborate permitted management traffic from the designated host; this is supporting evidence, not an additional WEB01 acceptance test. See [WEB01 troubleshooting](../infrastructure/web01/configuration.md) for the separate TCP 4460 investigation.
 
 ## 4. Evidence quality and limitations
 

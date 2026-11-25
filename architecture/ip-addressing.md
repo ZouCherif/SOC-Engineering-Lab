@@ -8,7 +8,7 @@ The laboratory reserves the private address block `10.10.0.0/16` as a planning r
 
 The design assigns `.1` as the default gateway in each internal zone, uses fixed addresses for infrastructure services, and reserves `.100` for the initial user workstation. The physical host's SOC adapter uses `.254` to avoid a conflict with the firewall.
 
-All internal subnets use the mask `255.255.255.0`. Each has 254 usable IPv4 host addresses, from `.1` to `.254`.
+All internal subnets use `/24` (`255.255.255.0`), with usable addresses `.1`–`.254`.
 
 ## 2. Network allocation
 
@@ -49,7 +49,7 @@ The observed WAN lease (`192.168.51.128`) is not a fixed address and may change.
 
 Planned endpoint addresses are reservations in this design, not evidence of deployed hosts.
 
-The physical host retains its normal Internet gateway on its physical network adapter. No additional default gateway is configured on VMnet4. VMware originally assigned `10.10.30.1` to that adapter; it was changed to `10.10.30.254` before deploying FW01 to prevent an address conflict.
+The host retains its normal Internet gateway. See the [VMnet4 address-conflict resolution](../infrastructure/vmware/virtual-networks.md) for the `.254` assignment.
 
 ## 5. Address assignment policy
 
@@ -72,18 +72,9 @@ The planned internal DNS namespace is `corp.example.test`. WEB01 already uses it
 
 After Active Directory deployment, domain-joined workstations will use the domain DNS service and follow the Windows domain time hierarchy. The authoritative domain time source (the forest-root PDC emulator) is intended to synchronize with the internal pfSense NTP service.
 
-## 7. Addressing and service validation
+## 7. Verification
 
-The following observations were recorded on 25 November 2026:
-
-| Check | Result |
-|---|---|
-| Firewall interface IPv4 addresses | All five matched the intended plan |
-| Physical host VMnet4 address | 10.10.30.254/24 verified in PowerShell |
-| WEB01 address and gateway | Confirmed by operator |
-| WEB01 DNS server | 10.10.20.1 verified with `resolvectl status` |
-| WEB01 time source | 10.10.20.1 verified with `chronyc -n sources -v`; reach register 377 |
-| WEB01 outbound HTTPS | Confirmed by operator |
+The [network acceptance report](../validation/network-acceptance-tests.md) records WEB01 addressing, routing, DNS and NTP evidence. All five FW01 interfaces matched the planned IPv4 addresses; the host VMnet4 address was verified in PowerShell.
 
 Useful verification commands on Linux:
 

@@ -45,17 +45,7 @@ Inspect `sudo netplan get` before making changes. If rebuilding manually, adapt 
 
 ## 3. DNS and outbound connectivity
 
-The local resolver is FW01. DNS and web access use the DMZ-01 and DMZ-05 rules, respectively; prior deny rules prevent access to firewall services and private networks outside the permitted exceptions. No additional network adapter is required.
-
-```bash
-ip -br addr
-ip route
-resolvectl status
-resolvectl query ubuntu.com
-curl -4 -I --connect-timeout 5 https://ubuntu.com
-```
-
-The operator confirmed the correct IPv4 address, gateway and HTTPS access. DNS output showed the expected resolver and search suffix. An HTTP response demonstrates application-level connectivity; ICMP is not authorized by the baseline and a failed ping is not necessarily a connectivity failure.
+WEB01 uses FW01 for DNS and routed maintenance traffic (DMZ-01 and DMZ-05). Verify addressing, routing, DNS and HTTPS with NET-001–NET-004 in the [acceptance report](../../validation/network-acceptance-tests.md). ICMP is not explicitly permitted in the baseline.
 
 ## 4. Internal NTP with Chrony
 
@@ -97,39 +87,15 @@ The local NTP exchange is ordinary NTP, not authenticated NTS. The baseline reli
 
 ### Verification
 
-```bash
-chronyc -n sources -v
-chronyc tracking
-timedatectl
-```
+Run `chronyc -n sources -v`, `chronyc tracking` and `timedatectl`. The expected selected source is `^* 10.10.20.1`. NET-005 in the [acceptance report](../../validation/network-acceptance-tests.md) contains the observed initial and final measurements, including reach, skew and root dispersion. Use UTC or explicit offsets in future incident timelines.
 
-| Indicator | Observed result |
-|---|---|
-| Selected source | `^* 10.10.20.1` |
-| Reach register | 377 (octal; last eight polls successful) |
-| Clock synchronized | yes |
-| NTP service | active |
-| Leap status | Normal |
-| Final skew | 0.613 ppm |
-| Final root dispersion | approximately 6.49 ms |
-
-These measurements represent one observed baseline, not a guaranteed long-term accuracy or performance bound. Root dispersion is an estimate of accumulated uncertainty, not a direct measurement of the current clock offset. Local time is displayed in Europe/Paris; future incident records should use UTC or include explicit offsets.
-
-## 5. Troubleshooting records
-
-### TR-WEB-01 — Incorrect hostname in connectivity test
-
-**Symptom:** curl could not resolve `ubuntun.com`, while the resolver successfully resolved `ubuntu.com`.
-
-**Cause:** a typo in the target hostname, rather than a demonstrated firewall or DNS resolver failure.
-
-**Resolution:** use `curl -4 -I https://ubuntu.com`. The operator subsequently confirmed HTTPS connectivity. No firewall change was required.
+## 5. Technical troubleshooting
 
 ### TR-WEB-02 — systemd-timesyncd service missing
 
 **Symptom:** `Unit systemd-timesyncd.service could not be found.`
 
-**Cause:** the installed release was Ubuntu 26.04.1 LTS, rather than the initially planned 24.04 LTS. Recent Ubuntu Server releases use Chrony by default.
+**Cause:** Ubuntu 26.04.1 LTS uses Chrony for time synchronization in this installation, rather than the previously expected systemd-timesyncd.
 
 **Resolution:** configure the existing Chrony service with the internal pfSense source as described above, rather than installing a competing time synchronization daemon. The selected source and synchronized clock were verified.
 
@@ -139,7 +105,7 @@ These measurements represent one observed baseline, not a guaranteed long-term a
 
 **Analysis:** the initial estimate was consistent with a newly restarted service that had not accumulated enough observations.
 
-**Resolution:** allow further polling and recheck the measurements. Reach increased to 377, skew decreased to 0.613 ppm, and root dispersion decreased to approximately 6.49 ms. No firewall modification was made.
+**Resolution:** allow further polling and verify convergence using the NET-005 measurements. No firewall modification was needed.
 
 ### TR-WEB-04 — Unexpected outbound TCP 4460 traffic
 
@@ -149,30 +115,9 @@ These measurements represent one observed baseline, not a guaranteed long-term a
 
 **Action:** preserve the outbound deny policy, use the local NTP source and inspect source configuration. No TCP 4460 exception was created. Later observations confirmed internal NTP synchronization; the available logs do not establish that every external NTS attempt ceased.
 
-## 6. Security validation
+## 6. Acceptance
 
-| Test | Expected / observed |
-|---|---|
-| Address and default route | Correct, operator confirmed |
-| DNS through FW01 | Successful |
-| Outbound HTTPS | Successful, operator confirmed |
-| Internal NTP | Synchronized |
-| DMZ → firewall HTTPS | Blocked; DMZ-03 log |
-| DMZ → SOC host TCP 80 | Blocked; DMZ-04 log |
-| DMZ → external UDP DNS 53 | Blocked; default-deny log |
-| Firewall logging | Matching events observed |
-
-Reproduce the negative tests from WEB01:
-
-```bash
-curl -kI --connect-timeout 5 https://10.10.20.1
-curl -I --connect-timeout 5 http://10.10.30.254
-dig @1.1.1.1 ubuntu.com +time=3 +tries=1
-```
-
-In pfSense, open **Status → System Logs → Firewall** and filter by source `10.10.20.10` and each destination/port. Correlate the client timeout with a matching block entry. Do not treat retransmitted TCP SYN packets as independent incidents without additional evidence.
-
-The nine-test baseline counts addressing and routing separately. The detailed acceptance report will be maintained under `validation/`. These checks do not demonstrate complete inter-zone isolation, IPv6 filtering or blocking of DNS-over-HTTPS.
+The nine WEB01 network tests passed within the documented scope. See the [acceptance report](../../validation/network-acceptance-tests.md) for reproduction commands, observed results, firewall log attribution and original evidence. Full inter-zone and IPv6 validation remains pending.
 
 ## 7. Remaining work
 
@@ -181,7 +126,7 @@ The nine-test baseline counts addressing and routing separately. The detailed ac
 - Confirm Wazuh agent support for Ubuntu 26.04 before integrating WEB01 into SOC01.
 - Introduce application and audit services incrementally, with explicit firewall exceptions and validation tests.
 - Review outbound web access before introducing vulnerable applications; check host/VPN routes and isolation controls before simulations.
-- Preserve sanitized test evidence and maintain independent backups. Snapshot restoration remains untested.
+- Confirm independent backups and snapshot recovery before major changes.
 
 ## 8. References
 

@@ -4,7 +4,7 @@ Original operator screenshots from 25 November 2026, copied without pixel modifi
 
 | ID | Screenshot | Original filename | Description |
 |---|---|---|---|
-| E01 | [E01-web01-dns-resolution.png](E01-web01-dns-resolution.png) | `image(20261125-173122).png` | Resolver configuration and successful DNS query; earlier hostname typo is visible. |
+| E01 | [E01-web01-dns-resolution.png](E01-web01-dns-resolution.png) | `image(20261125-173122).png` | Resolver configuration and successful DNS query; does not establish HTTPS success. |
 | E02 | [E02-web01-ntp-initial.png](E02-web01-ntp-initial.png) | `image(20261125-174105).png` | Initial Chrony measurements and timedatectl synchronized status. |
 | E03 | [E03-web01-negative-tests-and-ntp-source.png](E03-web01-negative-tests-and-ntp-source.png) | `image(20261125-175157).png` | Three negative connection tests and final selected NTP source with reach 377. |
 | E04 | [E04-fw01-firewall-events.png](E04-fw01-firewall-events.png) | `image(20261125-175147).png` | Matching deny events, SOC-01 management pass events, and earlier TCP 4460 blocks. |

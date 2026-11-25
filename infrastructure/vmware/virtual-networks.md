@@ -118,19 +118,11 @@ Keep independent, access-controlled backups of important configurations outside 
 - No public inbound exposure is required. Review both VMware NAT and pfSense port-forwarding configuration before enabling simulations.
 - Review IPv6 link-local behavior and forwarding separately. The baseline IPv4 tests do not prove IPv6 isolation.
 
-## 8. Validation and remaining work
+## 8. Verification and remaining work
 
-| Check | Result / evidence |
-|---|---|
-| Four internal VMnets created | Configured; operator screenshots reviewed |
-| FW01 five network interfaces and addressing | All five reported up with expected IPv4 assignments |
-| VMnet4 host address conflict | Resolved; PowerShell output confirmed `.254/24` |
-| WEB01 Internet via pfSense | HTTPS access and DNS confirmed |
-| WEB01 selected blocked flows | Firewall logs corroborated DMZ administration, DMZ-to-SOC and external UDP DNS blocks |
-| WEB01 network acceptance tests | 9/9 passed in the defined scope |
-| FW01 and WEB01 snapshots | Creation confirmed by operator; restoration not tested |
-| Full USERS, SOC, RED and WAN acceptance tests | Pending additional endpoints and policy audit |
-| Full-load CPU, memory and storage sizing | Pending SIEM deployment and measurements |
+All four internal VMnets and five FW01 interfaces were reviewed during setup. The management adapter's `.254/24` address was verified. See the [acceptance report](../../validation/network-acceptance-tests.md) for endpoint connectivity and isolation results.
+
+Before RED deployment, verify host routing and integration controls, NAT port forwarding and IPv6. Before running the complete lab, measure actual CPU, memory and disk consumption. Snapshot restoration remains untested.
 
 ## 9. References
 
