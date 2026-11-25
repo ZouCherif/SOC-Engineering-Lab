@@ -186,7 +186,7 @@ and validation results.
 |---|---|
 | [Network Architecture](architecture/network-topology.md) | Network design, trust boundaries, architecture decisions and security limitations |
 | [IP Addressing Plan](architecture/ip-addressing.md) | Network allocation, interface assignments, endpoint inventory, DNS and NTP configuration |
-
+| [Firewall Policy](architecture/firewall-policy.md) | Firewall rules, traffic flow matrix, security controls and validation evidence |
 
 ## Security and Ethics
 
