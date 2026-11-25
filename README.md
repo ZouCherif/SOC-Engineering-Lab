@@ -162,7 +162,7 @@ and partially validated.
 Validated security controls include:
 
 - Restricted firewall administration.
-- DMZ-to-SOC traffic isolation.
+- Blocking of tested DMZ-to-SOC connections.
 - Internal DNS resolution.
 - External DNS blocking over UDP port 53.
 - Controlled outbound HTTPS access.
@@ -200,6 +200,13 @@ and validation results.
 | [WEB01 Deployment](infrastructure/web01/installation.md) | Ubuntu Server installation, virtual machine specification and deployment |
 | [WEB01 Configuration](infrastructure/web01/configuration.md) | Static networking, Chrony synchronization, troubleshooting and security validation |
 
+
+### Validation and Testing
+
+| Document | Description |
+|---|---|
+| [Network Acceptance Tests](validation/network-acceptance-tests.md) | Test procedures, acceptance criteria, observed results and firewall event correlation |
+| [Network Test Evidence](assets/screenshots/phase-1-network/README.md) | Original screenshots, evidence inventory and SHA-256 checksums |
 
 ## Security and Ethics
 
