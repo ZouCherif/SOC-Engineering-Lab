@@ -188,6 +188,14 @@ and validation results.
 | [IP Addressing Plan](architecture/ip-addressing.md) | Network allocation, interface assignments, endpoint inventory, DNS and NTP configuration |
 | [Firewall Policy](architecture/firewall-policy.md) | Firewall rules, traffic flow matrix, security controls and validation evidence |
 
+
+
+### Infrastructure
+
+| Document | Description |
+|---|---|
+| [Virtualization Infrastructure](infrastructure/vmware/virtual-networks.md) | VMware configuration, resource allocation, virtual networks, isolation and snapshot strategy |
+
 ## Security and Ethics
 
 All security experiments are conducted exclusively within
