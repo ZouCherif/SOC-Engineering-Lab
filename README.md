@@ -195,6 +195,10 @@ and validation results.
 | Document | Description |
 |---|---|
 | [Virtualization Infrastructure](infrastructure/vmware/virtual-networks.md) | VMware configuration, resource allocation, virtual networks, isolation and snapshot strategy |
+| [pfSense Deployment](infrastructure/pfsense/installation.md) | Firewall installation, resource allocation and initial deployment |
+| [pfSense Configuration](infrastructure/pfsense/configuration.md) | Interface configuration, NAT, DNS, NTP, management hardening and troubleshooting |
+
+
 
 ## Security and Ethics
 
