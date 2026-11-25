@@ -1,0 +1,45 @@
+# Secrets and credentials
+.env
+.env.*
+!.env.example
+secrets/
+credentials/
+*.key
+*.pem
+*.p12
+*.pfx
+
+# Firewall configuration backups
+config.xml
+config-*.xml
+backups/
+
+# VMware files
+*.vmdk
+*.vmx
+*.vmxf
+*.vmsd
+*.vmsn
+*.vmem
+*.nvram
+*.vswp
+*.lck
+*.iso
+
+# Raw logs and network captures
+*.log
+*.pcap
+*.pcapng
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.coverage
+
+# IDE and operating system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
