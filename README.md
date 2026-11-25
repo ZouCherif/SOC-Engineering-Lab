@@ -6,7 +6,7 @@
 ![Status](https://img.shields.io/badge/Status-In%20Development-orange)
 ![Infrastructure](https://img.shields.io/badge/Infrastructure-VMware-blue)
 ![Firewall](https://img.shields.io/badge/Firewall-pfSense-red)
-![SIEM](https://img.shields.io/badge/SIEM-Wazuh-purple)
+![SIEM](https://img.shields.io/badge/SIEM-Wazuh%20(Planned)-lightgrey)
 ![License](https://img.shields.io/badge/Environment-Private%20Lab-lightgrey)
 
 ## Overview
@@ -173,11 +173,20 @@ These results apply to the current infrastructure baseline.
 Full inter-zone validation will be performed as additional
 systems are deployed.
 
+
 ## Documentation
 
-Technical documentation is maintained alongside the implementation
-and covers architecture decisions, configuration procedures,
-security controls, troubleshooting, and validation results.
+The project documentation is maintained alongside the implementation,
+providing technical details, architecture decisions, security considerations,
+and validation results.
+
+### Network Architecture
+
+| Document | Description |
+|---|---|
+| [Network Architecture](architecture/network-topology.md) | Network design, trust boundaries, architecture decisions and security limitations |
+| [IP Addressing Plan](architecture/ip-addressing.md) | Network allocation, interface assignments, endpoint inventory, DNS and NTP configuration |
+
 
 ## Security and Ethics
 
