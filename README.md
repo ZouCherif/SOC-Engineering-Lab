@@ -52,6 +52,11 @@ All inter-zone traffic is routed and filtered through pfSense.
 Internet access is restricted according to each zone's operational
 requirements.
 
+![Network Architecture](assets/diagrams/network-topology.svg)
+
+*Figure 1 — Segmented network architecture and planned
+security infrastructure.*
+
 ## Infrastructure
 
 | Host | Operating System | Role | Status |
