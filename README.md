@@ -8,7 +8,7 @@
 
 A hands-on cybersecurity engineering project that builds a segmented enterprise network, validates security controls, and incrementally adds centralized telemetry, detection rules, threat hunting, incident response and detection-as-code automation. The lab uses VMware Workstation Pro and is developed and tested in a controlled environment.
 
-**Current milestone:** Phase 1 — network infrastructure. FW01 and WEB01 are deployed; Wazuh and the other endpoints are planned. Next: WS01 (Windows 11 Pro).
+**Current milestone:** Phase 1 — network infrastructure. FW01, WEB01 and WS01 are deployed. Next: DC01 (Active Directory). Wazuh is planned.
 
 ## Current results
 
@@ -17,18 +17,19 @@ A hands-on cybersecurity engineering project that builds a segmented enterprise 
 | Configured internal security zones | 4 |
 | Active firewall interfaces | 5 |
 | Enabled custom IPv4 firewall rules | 16 |
-| Deployed VMs | 2 |
-| WEB01 network acceptance tests | 9/9 passed |
+| Deployed VMs | 3 |
+| Network acceptance tests | 19/19 passed (WEB01: 9; WS01: 10) |
 
 **Demonstrated engineering work**
 
 - Designed separate virtual network segments, centralized routing and stateful least-privilege filtering.
 - Configured outbound NAT, internal DNS and NTP, and source-restricted HTTPS administration.
-- Validated permitted DNS, HTTPS and NTP flows and selected denied connections, including direct external UDP DNS and DMZ-to-SOC access.
+- Validated DNS, HTTPS, NTP and selected denied flows from Linux and Windows endpoints, including inter-zone access and direct external UDP DNS.
+- Verified Windows security controls: Secure Boot, TPM, Defender, UAC and all three firewall profiles.
 - Correlated client-side failures with pfSense logs and rule identifiers; investigated unexpected NTS traffic without weakening the firewall policy.
 - Established named recovery snapshots, versioned architecture and reproducible acceptance procedures.
 
-See the [network acceptance report](validation/network-acceptance-tests.md) and [original evidence index](assets/screenshots/phase-1-network/README.md). Six tests have direct screenshot evidence; three rely on operator confirmation. These results cover the WEB01 baseline, not the entire lab.
+See the [WEB01 acceptance report](validation/network-acceptance-tests.md) and [WS01 acceptance report](validation/ws01-network-acceptance-tests.md). The 19 tests cover selected DMZ and USERS flows, not the entire lab.
 
 ## Architecture
 
@@ -40,7 +41,7 @@ Four internal Layer 2 segments connect to FW01: USERS (workstations and Active D
 |---|---|---|
 | FW01 | pfSense CE — firewall, routing, NAT, DNS, NTP | Deployed |
 | WEB01 | Ubuntu Server 26.04.1 LTS — DMZ server baseline | Deployed |
-| WS01 | Windows 11 Pro — workstation | Planned |
+| WS01 | Windows 11 Pro 26H2 — standalone workstation | Deployed |
 | DC01 | Windows Server — Active Directory | Planned |
 | SOC01 | Ubuntu Server 24.04 LTS — Wazuh | Planned |
 | RED01 | Kali Linux — adversary simulation | Planned |
@@ -49,14 +50,15 @@ Four internal Layer 2 segments connect to FW01: USERS (workstations and Active D
 
 ## Reproduce the current baseline
 
-A Windows host running VMware Workstation Pro, official installation media and sufficient CPU, RAM and disk capacity are required. The full six-VM target allocates 14 vCPUs, 22 GB RAM and 360 GB nominal virtual disk capacity; the current two-VM allocation is smaller. See the sizing and isolation requirements before deployment.
+A Windows host running VMware Workstation Pro, official installation media and sufficient CPU, RAM and disk capacity are required. The full six-VM target allocates 16 vCPUs, 24 GB RAM and 360 GB nominal virtual disk capacity; the current three-VM allocation is smaller. See the sizing and isolation requirements before deployment.
 
 | Order | Guide | Purpose |
 |---|---|---|
 | 1 | [VMware infrastructure](infrastructure/vmware/virtual-networks.md) | Create networks, allocate resources and configure the host adapter |
 | 2 | [FW01 installation](infrastructure/pfsense/installation.md) · [configuration](infrastructure/pfsense/configuration.md) | Deploy the firewall and infrastructure services |
 | 3 | [WEB01 installation](infrastructure/web01/installation.md) · [configuration](infrastructure/web01/configuration.md) | Deploy and configure the Linux endpoint |
-| 4 | [Network acceptance tests](validation/network-acceptance-tests.md) | Verify required and forbidden flows and correlate firewall evidence |
+| 4 | [WS01 deployment and configuration](infrastructure/ws01/README.md) | Configure Windows networking, time and security controls |
+| 5 | [WEB01 tests](validation/network-acceptance-tests.md) · [WS01 tests](validation/ws01-network-acceptance-tests.md) | Verify allowed and denied flows and correlate firewall logs |
 
 The guides record lab-specific settings and link to vendor installation instructions. Values not captured from the running environment are marked as rebuild targets.
 

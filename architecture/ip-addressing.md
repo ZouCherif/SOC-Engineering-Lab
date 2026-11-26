@@ -42,7 +42,7 @@ The observed WAN lease (`192.168.51.128`) is not a fixed address and may change.
 |---|---|---|---|---|
 | WEB01 | DMZ | 10.10.20.10/24 | 10.10.20.1 | Configured and validated |
 | Physical host (VMnet4) | SOC | 10.10.30.254/24 | None on this adapter | Configured |
-| WS01 | USERS | 10.10.10.100/24 | 10.10.10.1 | Planned |
+| WS01 | USERS | 10.10.10.100/24 | 10.10.10.1 | Configured and validated |
 | DC01 | USERS | 10.10.10.10/24 | 10.10.10.1 | Planned |
 | SOC01 | SOC | 10.10.30.10/24 | 10.10.30.1 | Planned |
 | RED01 | RED | 10.10.40.10/24 | 10.10.40.1 | Planned |
@@ -55,7 +55,7 @@ The host retains its normal Internet gateway. See the [VMnet4 address-conflict r
 
 - VMware DHCP remains enabled on VMnet8 for pfSense WAN connectivity.
 - VMware DHCP is disabled on VMnet2, VMnet3, VMnet4 and VMnet5.
-- WEB01 and the management adapter use static IPv4 addresses. Fixed addressing is planned for the remaining infrastructure endpoints and the initial workstation.
+- WEB01, WS01 and the management adapter use static IPv4 addresses. Fixed addressing is planned for the remaining infrastructure endpoints.
 - A future DHCP service for USERS may be introduced when needed. Its scope must exclude gateway addresses, static hosts and any reserved addresses. No DHCP pool is allocated at this stage.
 
 ## 6. DNS and time synchronization
@@ -63,7 +63,7 @@ The host retains its normal Internet gateway. See the [VMnet4 address-conflict r
 | Endpoint | DNS | NTP / time source | State |
 |---|---|---|---|
 | WEB01 | 10.10.20.1 | 10.10.20.1 (Chrony) | Validated |
-| WS01 | 10.10.10.1 initially | 10.10.10.1 initially | Planned |
+| WS01 | 10.10.10.1 (pre-domain) | 10.10.10.1 (W32Time, pre-domain) | Validated |
 | DC01 | AD DNS after deployment | pfSense via the domain time hierarchy's authoritative root | Planned |
 | SOC01 | 10.10.30.1 | 10.10.30.1 | Planned |
 | RED01 | 10.10.40.1 if maintenance access is enabled | 10.10.40.1 if allowed | Planned |
@@ -74,7 +74,7 @@ After Active Directory deployment, domain-joined workstations will use the domai
 
 ## 7. Verification
 
-The [network acceptance report](../validation/network-acceptance-tests.md) records WEB01 addressing, routing, DNS and NTP evidence. All five FW01 interfaces matched the planned IPv4 addresses; the host VMnet4 address was verified in PowerShell.
+The [WEB01](../validation/network-acceptance-tests.md) and [WS01](../validation/ws01-network-acceptance-tests.md) reports record addressing, routing, DNS and NTP evidence. All five FW01 interfaces matched the planned IPv4 addresses; the host VMnet4 address was verified in PowerShell.
 
 Useful verification commands on Linux:
 

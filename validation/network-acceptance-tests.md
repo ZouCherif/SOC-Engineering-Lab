@@ -129,4 +129,4 @@ The [evidence index](../assets/screenshots/phase-1-network/README.md) identifies
 
 The defined WEB01 IPv4 baseline is accepted for continuing lab deployment, with the evidence limitations above. No claim is made that the entire infrastructure is hardened or ready for adversary simulation. Retain the existing FW01 and WEB01 snapshots; obtain independent backups before major changes. Do not use snapshot rollback as a substitute for configuration change records.
 
-Next, deploy WS01 on VMnet2, validate its address, routing, DNS, HTTPS, time synchronization and selected negative flows, and record those results separately. Repeat impacted tests when Active Directory, Wazuh, network telemetry or simulation permissions change. Expand the test inventory rather than silently overwriting this historical baseline.
+The subsequent WS01 deployment and USERS tests are recorded separately in the [WS01 acceptance report](ws01-network-acceptance-tests.md). Repeat impacted tests when Active Directory, Wazuh, network telemetry or simulation permissions change. Expand the test inventory rather than silently overwriting this historical baseline.

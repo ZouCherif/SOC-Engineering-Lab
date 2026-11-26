@@ -138,7 +138,7 @@ If management access is lost, use the VMware console. Console option 2 can resto
 
 Verify **Status > Interfaces** (all five reported up), automatic outbound NAT (four subnets observed), and the firewall log after opening a fresh management session. Run the [network acceptance tests](../../validation/network-acceptance-tests.md) from the endpoints for service access and policy enforcement.
 
-Use **Diagnostics > Ping** and **Diagnostics > DNS Lookup** for firewall-originated connectivity. These do not validate client transit traffic. The baseline does not permit general endpoint ICMP. Full USERS, SOC01, RED, WAN and IPv6 validation remains pending.
+Use **Diagnostics > Ping** and **Diagnostics > DNS Lookup** for firewall-originated connectivity. These do not validate client transit traffic. The baseline does not permit general endpoint ICMP. Selected USERS flows are validated in the [WS01 report](../../validation/ws01-network-acceptance-tests.md). Additional USERS, SOC01, RED, WAN and IPv6 validation remains pending.
 
 ## 9. Backup and recovery
 

@@ -2,7 +2,7 @@
 
 [Project overview](../README.md) · [IP addressing plan](ip-addressing.md) · [Firewall policy](firewall-policy.md) · [Validation](../validation/network-acceptance-tests.md)
 
-**Baseline:** 25 November 2026 — network infrastructure in progress.
+**Baseline:** 26 November 2026 — network infrastructure in progress.
 
 ## 1. Design objectives
 
@@ -59,7 +59,7 @@ No endpoint requires an additional NAT adapter. Outbound NAT provides address tr
 
 ## 6. Deployment status
 
-FW01 and WEB01 are deployed. Remaining endpoints in the diagram are planned. The [IP addressing plan](ip-addressing.md) tracks allocation and status; the [acceptance report](../validation/network-acceptance-tests.md) records tested flows and evidence.
+FW01, WEB01 and WS01 are deployed. Remaining endpoints are planned. The [IP addressing plan](ip-addressing.md) tracks allocation and status; the [WEB01](../validation/network-acceptance-tests.md) and [WS01](../validation/ws01-network-acceptance-tests.md) reports record tested flows and evidence.
 
 ## 7. Security limitations
 

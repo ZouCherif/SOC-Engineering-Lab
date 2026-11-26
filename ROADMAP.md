@@ -2,7 +2,7 @@
 
 [Project overview](README.md) · [Changelog](CHANGELOG.md)
 
-Implementation backlog, not a list of delivered capabilities. Phase 1 is in progress; next: WS01. Check an item only after implementation, validation and documentation.
+Implementation backlog, not a list of delivered capabilities. Phase 1 is in progress; next: DC01. Check an item only after implementation, validation and documentation.
 
 ## Phase 1 - Network Infrastructure
 
@@ -13,7 +13,7 @@ Implementation backlog, not a list of delivered capabilities. Phase 1 is in prog
 - [x] NAT, DNS and NTP configuration
 - [x] Linux server deployment
 - [x] DMZ network acceptance tests
-- [ ] Windows workstation deployment and USERS acceptance tests
+- [x] Windows workstation deployment and USERS acceptance tests
 - [ ] Active Directory deployment, DNS and Group Policy
 - [ ] Full infrastructure validation, including RED, WAN, floating rules, port forwards and IPv6
 

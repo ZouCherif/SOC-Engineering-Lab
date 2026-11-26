@@ -3,7 +3,7 @@
   <rect width="1440" height="850" fill="#ffffff" />
   <text x="40" y="51.5" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" fill="#14283e">SOC Engineering Lab | Network topology</text>
   <text x="40" y="77.6" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#53677c">Phase 1 baseline  •  VMware Workstation Pro  •  IPv4 segmentation</text>
-  <text x="1400" y="48.4" text-anchor="end" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#53677c">25 NOV 2026</text>
+  <text x="1400" y="48.4" text-anchor="end" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#53677c">26 NOV 2026</text>
   <rect x="565" y="101" width="310" height="44" rx="10" fill="#f3f6fa" stroke="#b9c7d6" stroke-width="1.4" />
   <text x="720.0" y="128.95" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#24364b">Internet / physical uplink</text>
   <polyline points="720,145 720,163" fill="none" stroke="#738398" stroke-width="2" stroke-linejoin="round" />
@@ -21,9 +21,9 @@
   <text x="349" y="450.55" text-anchor="end" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#2563a6">GW 10.10.10.1</text>
   <text x="56" y="477.9" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#2563a6">VMnet2  |  em2 (OPT1)</text>
   <text x="56" y="500.25" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#24364b">10.10.10.0/24</text>
-  <rect x="54" y="519" width="297" height="72" rx="7" fill="#ffffff" stroke="#8b9aad" stroke-width="1.3" stroke-dasharray="7 5" />
+  <rect x="54" y="519" width="297" height="72" rx="7" fill="#ffffff" stroke="#38836b" stroke-width="1.3" />
   <text x="65" y="540.1" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#23364a">WS01</text>
-  <text x="340" y="537.85" text-anchor="end" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#65768a">PLANNED</text>
+  <text x="340" y="537.85" text-anchor="end" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#237653">OPERATIONAL</text>
   <text x="65" y="560.05" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#53677c">Windows 11 Pro</text>
   <text x="65" y="580.05" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#24364b">10.10.10.100</text>
   <rect x="54" y="601" width="297" height="72" rx="7" fill="#ffffff" stroke="#8b9aad" stroke-width="1.3" stroke-dasharray="7 5" />
@@ -79,5 +79,5 @@
   <polyline points="422,754 463,754" fill="none" stroke="#64748b" stroke-width="2" stroke-linejoin="round" />
   <text x="473" y="758.4" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#53677c">Logical network link (not an allow rule)</text>
   <text x="40" y="795.4" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#53677c">Inter-zone traffic is filtered by FW01. Same-segment traffic does not traverse the firewall. Host PC is directly attached to SOC only among the four lab zones.</text>
-  <text x="40" y="823.9" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#53677c">Current scope: FW01 and WEB01 deployed; remaining endpoints shown as target architecture. Full inter-zone validation pending.</text>
+  <text x="40" y="823.9" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#53677c">Current scope: FW01, WEB01 and WS01 deployed; other endpoints are planned. Full inter-zone validation pending.</text>
 </svg>

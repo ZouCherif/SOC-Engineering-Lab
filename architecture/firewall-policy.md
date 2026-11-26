@@ -128,7 +128,7 @@ The [network acceptance report](../validation/network-acceptance-tests.md) conta
 | Implicit IPv4 default deny | NET-008 |
 | Firewall log attribution | NET-009 |
 
-The tests apply to WEB01 and selected management traffic. The negative administration check from a second SOC endpoint and full RED/WAN/IPv6 validation remain pending. See [WEB01 configuration](../infrastructure/web01/configuration.md) for the unexpected TCP 4460 traffic investigation.
+The [WS01 acceptance report](../validation/ws01-network-acceptance-tests.md) also confirms behavior consistent with USERS-01 (DNS), USERS-02 (NTP), USERS-05 (HTTPS), and logged blocks by USERS-03 (management), USERS-04 (DMZ/SOC) and the implicit default deny (external UDP DNS). The tests apply to selected WEB01, WS01 and management flows. The negative administration check from a second SOC endpoint and full RED/WAN/IPv6 validation remain pending. See [WEB01 configuration](../infrastructure/web01/configuration.md) for the unexpected TCP 4460 traffic investigation.
 
 ## 8. Security limitations and planned improvements
 

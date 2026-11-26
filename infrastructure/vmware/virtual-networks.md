@@ -2,8 +2,8 @@
 
 [Project overview](../../README.md) · [Network architecture](../../architecture/network-topology.md) · [IP addressing](../../architecture/ip-addressing.md) · [Firewall policy](../../architecture/firewall-policy.md)
 
-**Baseline:** Phase 1 — 25 November 2026  
-**Status:** Virtual networks configured; FW01 and WEB01 deployed; remaining VMs planned.
+**Baseline:** Phase 1 — 26 November 2026  
+**Status:** Virtual networks configured; FW01, WEB01 and WS01 deployed; remaining VMs planned.
 
 ## 1. Design objectives
 
@@ -17,13 +17,13 @@ The host has 32 GB of RAM and more than 650 GB of free disk space at the start o
 |---|---|---:|---:|---:|---|
 | FW01 | pfSense CE | 2 | 2 | 20 | Deployed |
 | WEB01 | Ubuntu Server 26.04.1 LTS | 2 | 2 | 40 | Deployed |
-| WS01 | Windows 11 Pro | 2 | 4 | 80 | Planned |
+| WS01 | Windows 11 Pro 26H2 | 4 | 6 | 80 | Deployed |
 | DC01 | Windows Server 2025 | 2 | 4 | 60 | Planned |
 | SOC01 | Ubuntu Server 24.04 LTS | 4 | 8 | 120 | Planned |
 | RED01 | Kali Linux | 2 | 2 | 40 | Planned |
-| **Target total** | | **14** | **22** | **360** | |
+| **Target total** | | **16** | **24** | **360** | |
 
-The initial two-VM baseline allocates 4 vCPUs, 4 GB of RAM and 60 GB of nominal virtual disk capacity. The full six-VM target leaves 10 GB of nominal host memory headroom and more than 290 GB of disk headroom relative to the initial free space. These are planning figures, not measured runtime consumption. Hypervisor overhead, host workloads, ISO files, snapshots and log growth require additional capacity.
+The current three-VM baseline allocates 8 vCPUs, 10 GB of RAM and 140 GB of nominal virtual disk capacity. WS01 was increased from 2 vCPUs/4 GB to 4 vCPUs/6 GB after initial CPU and memory pressure; a post-change performance comparison is pending. The full six-VM target leaves 8 GB of nominal host memory headroom and more than 290 GB of disk headroom relative to the initial free space. These are planning figures, not measured runtime consumption. Hypervisor overhead, host workloads, ISO files, snapshots and log growth require additional capacity.
 
 Use growable virtual disks rather than preallocating their entire capacity. The configured maximum is not the current physical file size; snapshot delta files can grow separately. Monitor memory pressure, host disk space and SIEM indexing load before increasing the number of simultaneously running VMs. The optional dedicated administration VM is not included in this budget.
 
@@ -80,7 +80,7 @@ The guest NIC names were observed on this deployment; do not assume they are ide
 | Endpoint | Network | Number of NICs | Status |
 |---|---|---:|---|
 | WEB01 | VMnet3 | 1 | Deployed |
-| WS01 | VMnet2 | 1 | Planned |
+| WS01 | VMnet2 | 1 | Deployed |
 | DC01 | VMnet2 | 1 | Planned |
 | SOC01 | VMnet4 | 1 | Planned |
 | RED01 | VMnet5 | 1 | Planned |
@@ -102,8 +102,9 @@ To create a snapshot:
 |---|---|---|
 | FW01 | `FW01-01-Network-Firewall-Baseline` | Interface configuration, routing, NAT, DNS, NTP and baseline rules |
 | WEB01 | `WEB01-01-Clean-Network-Validated` | Clean Ubuntu installation, static network configuration, Chrony and 9/9 network tests |
+| WS01 | `WS01-01-Clean-Security-Network-Validated` | Standalone Windows security baseline and 10/10 network tests |
 
-Both snapshots were reported created by the operator. The names above are the agreed naming convention; the Snapshot Manager inventory and actual restore behavior have not been independently verified.
+All three snapshots were reported created by the operator. The names above are the agreed naming convention; the Snapshot Manager inventory and actual restore behavior have not been independently verified.
 
 To restore, select the desired snapshot in Snapshot Manager and use **Go To**. Preserve any current changes needed before reverting. A revert may discard later changes to the guest, including logs and configuration; it does not roll back the entire multi-VM environment. For dependent services, notably future domain controllers, coordinate recovery with supported guest-level backup and restore procedures instead of treating individual snapshots as sufficient.
 
@@ -120,7 +121,7 @@ Keep independent, access-controlled backups of important configurations outside 
 
 ## 8. Verification and remaining work
 
-All four internal VMnets and five FW01 interfaces were reviewed during setup. The management adapter's `.254/24` address was verified. See the [acceptance report](../../validation/network-acceptance-tests.md) for endpoint connectivity and isolation results.
+All four internal VMnets and five FW01 interfaces were reviewed during setup. The management adapter's `.254/24` address was verified. See the [WEB01](../../validation/network-acceptance-tests.md) and [WS01](../../validation/ws01-network-acceptance-tests.md) reports for connectivity and isolation results.
 
 Before RED deployment, verify host routing and integration controls, NAT port forwarding and IPv6. Before running the complete lab, measure actual CPU, memory and disk consumption. Snapshot restoration remains untested.
 
