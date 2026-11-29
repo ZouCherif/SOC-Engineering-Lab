@@ -4,79 +4,81 @@
 
 ![Status](https://img.shields.io/badge/Status-In%20Development-orange)
 ![Infrastructure](https://img.shields.io/badge/Infrastructure-VMware-blue)
-![Firewall](https://img.shields.io/badge/Firewall-pfSense-red)
+![Identity](https://img.shields.io/badge/Identity-Active%20Directory-blue)
 
-A hands-on cybersecurity engineering project that builds a segmented enterprise network, validates security controls, and incrementally adds centralized telemetry, detection rules, threat hunting, incident response and detection-as-code automation. The lab uses VMware Workstation Pro and is developed and tested in a controlled environment.
+A hands-on cybersecurity engineering project that builds a segmented enterprise network, validates security controls, and incrementally adds centralized telemetry, detection rules, threat hunting, incident response and detection-as-code automation. All testing takes place on authorized lab assets in VMware Workstation Pro.
 
-**Current milestone:** Phase 1 — network infrastructure. FW01, WEB01 and WS01 are deployed. Next: DC01 (Active Directory). Wazuh is planned.
+**Current milestone (29 November 2026):** Active Directory and native Windows security telemetry are operational. The next engineering milestone is Wazuh deployment. Final infrastructure checks and recovery verification remain open.
 
-## Current results
+## Demonstrated results
 
 | Metric | Result |
 |---|---:|
-| Configured internal security zones | 4 |
-| Active firewall interfaces | 5 |
-| Enabled custom IPv4 firewall rules | 16 |
-| Deployed VMs | 3 |
-| Network acceptance tests | 19/19 passed (WEB01: 9; WS01: 10) |
+| Internal security zones / active firewall interfaces | 4 / 5 |
+| Custom enabled IPv4 firewall rules | 16 |
+| Deployed VMs | 4 of 6 |
+| Initial network acceptance tests | 19/19 |
+| Custom organizational units / security groups / enabled user accounts | 12 / 7 / 9 |
+| Custom GPOs | 4 |
+| Effective advanced audit subcategories | WS01: 11; DC01: 17 |
+| Windows telemetry validation scenarios | 11/11 |
+| Distinct Windows event IDs observed in those scenarios | 15 |
 
-**Demonstrated engineering work**
+- Segmented networking, stateful filtering, outbound NAT, DNS/NTP and firewall log correlation.
+- Windows Server 2025 AD DS forest, domain DNS, Kerberos authentication, domain time hierarchy and Windows 11 domain membership.
+- Role-based identity design, AGDLP group nesting and delegated workstation administration; standard and administrative tokens tested.
+- Centralized Group Policy, password and lockout controls, native Windows hardening, process command lines and PowerShell telemetry.
+- Controlled validation of authentication failures, account lockout/unlock, group lifecycle and directory attribute changes; event correlation across WS01 and DC01.
+- Root-cause analysis of a GPP local-group SID configuration error, using event logs, SYSVOL XML and effective membership checks.
 
-- Designed separate virtual network segments, centralized routing and stateful least-privilege filtering.
-- Configured outbound NAT, internal DNS and NTP, and source-restricted HTTPS administration.
-- Validated DNS, HTTPS, NTP and selected denied flows from Linux and Windows endpoints, including inter-zone access and direct external UDP DNS.
-- Verified Windows security controls: Secure Boot, TPM, Defender, UAC and all three firewall profiles.
-- Correlated client-side failures with pfSense logs and rule identifiers; investigated unexpected NTS traffic without weakening the firewall policy.
-- Established named recovery snapshots, versioned architecture and reproducible acceptance procedures.
-
-See the [WEB01 acceptance report](validation/network-acceptance-tests.md) and [WS01 acceptance report](validation/ws01-network-acceptance-tests.md). The 19 tests cover selected DMZ and USERS flows, not the entire lab.
+Read the [Windows telemetry report](validation/windows-telemetry-acceptance-tests.md) and [AD acceptance report](validation/ad-acceptance-tests.md) for precise evidence and limitations. The 19 initial network checks cover selected pre-domain DMZ/USERS flows, not the full network. Local event generation is validated; SIEM ingestion, detection accuracy and automated response are not yet implemented.
 
 ## Architecture
 
 ![Network architecture showing deployed and planned systems](assets/diagrams/network-topology.svg)
 
-Four internal Layer 2 segments connect to FW01: USERS (workstations and Active Directory), DMZ (application services), SOC (monitoring and administration), and RED (controlled adversary simulation). VMware NAT supplies WAN connectivity. The intended routed paths traverse pfSense; same-segment traffic does not.
+Four internal Layer 2 networks connect to FW01: USERS (workstations and AD), DMZ (application services), SOC (monitoring and administration), RED (controlled simulations). VMware NAT provides upstream connectivity. Direct same-segment traffic does not traverse pfSense.
 
 | Host | Role / platform | Status |
 |---|---|---|
 | FW01 | pfSense CE — firewall, routing, NAT, DNS, NTP | Deployed |
 | WEB01 | Ubuntu Server 26.04.1 LTS — DMZ server baseline | Deployed |
-| WS01 | Windows 11 Pro 26H2 — standalone workstation | Deployed |
-| DC01 | Windows Server — Active Directory | Planned |
+| WS01 | Windows 11 Pro 26H2 — domain workstation | Deployed |
+| DC01 | Windows Server 2025 — AD DS, DNS, KDC | Deployed |
 | SOC01 | Ubuntu Server 24.04 LTS — Wazuh | Planned |
 | RED01 | Kali Linux — adversary simulation | Planned |
 
-[Design and decisions](architecture/network-topology.md) · [IP addressing](architecture/ip-addressing.md) · [Firewall rules and flow matrix](architecture/firewall-policy.md)
+[Network design](architecture/network-topology.md) · [IP addressing](architecture/ip-addressing.md) · [Firewall policy](architecture/firewall-policy.md) · [Identity architecture](architecture/active-directory.md)
 
-## Reproduce the current baseline
-
-A Windows host running VMware Workstation Pro, official installation media and sufficient CPU, RAM and disk capacity are required. The full six-VM target allocates 16 vCPUs, 24 GB RAM and 360 GB nominal virtual disk capacity; the current three-VM allocation is smaller. See the sizing and isolation requirements before deployment.
+## Reproduce the baseline
 
 | Order | Guide | Purpose |
 |---|---|---|
-| 1 | [VMware infrastructure](infrastructure/vmware/virtual-networks.md) | Create networks, allocate resources and configure the host adapter |
-| 2 | [FW01 installation](infrastructure/pfsense/installation.md) · [configuration](infrastructure/pfsense/configuration.md) | Deploy the firewall and infrastructure services |
-| 3 | [WEB01 installation](infrastructure/web01/installation.md) · [configuration](infrastructure/web01/configuration.md) | Deploy and configure the Linux endpoint |
-| 4 | [WS01 deployment and configuration](infrastructure/ws01/README.md) | Configure Windows networking, time and security controls |
-| 5 | [WEB01 tests](validation/network-acceptance-tests.md) · [WS01 tests](validation/ws01-network-acceptance-tests.md) | Verify allowed and denied flows and correlate firewall logs |
+| 1 | [VMware infrastructure](infrastructure/vmware/virtual-networks.md) | Virtual networks, resource inventory and recovery |
+| 2 | [FW01 installation](infrastructure/pfsense/installation.md) · [configuration](infrastructure/pfsense/configuration.md) | Routing and infrastructure services |
+| 3 | [WEB01 installation](infrastructure/web01/installation.md) · [configuration](infrastructure/web01/configuration.md) | Linux endpoint |
+| 4 | [WS01 deployment](infrastructure/ws01/README.md) | Windows baseline and domain join (after DC01) |
+| 5 | [DC01 deployment](infrastructure/dc01/README.md) | AD DS, DNS, NTP and identities |
+| 6 | [Group Policy and security telemetry](infrastructure/windows/group-policy.md) | Delegation, audit policy, logging, SACLs |
+| 7 | [Network tests](validation/network-acceptance-tests.md) · [WS01 tests](validation/ws01-network-acceptance-tests.md) · [AD tests](validation/ad-acceptance-tests.md) · [Telemetry tests](validation/windows-telemetry-acceptance-tests.md) | Verify controls and evidence |
 
-The guides record lab-specific settings and link to vendor installation instructions. Values not captured from the running environment are marked as rebuild targets.
+The guides distinguish observed configuration from rebuild targets. Use official installation media and keep credentials outside Git. See the [resource inventory](infrastructure/vmware/virtual-networks.md) before deploying additional VMs.
 
 ## Roadmap
 
-| Phase | Engineering objective | Status |
+| Phase | Objective | Status |
 |---|---|---|
-| 1 | Segmentation, endpoint deployment, Active Directory | In progress |
-| 2 | Wazuh, Sysmon, auditd, Suricata and telemetry | Planned |
-| 3 | Custom detections, MITRE ATT&CK, controlled simulations, false-positive analysis | Planned |
-| 4 | Threat hunting, incident investigation, alert enrichment and response | Planned |
+| 1 | Segmentation, endpoints, Active Directory and native telemetry | Operational baseline; closure checks pending |
+| 2 | Wazuh, Sysmon, auditd, Suricata and telemetry collection | Next |
+| 3 | Custom detections, MITRE ATT&CK, controlled simulations and false-positive analysis | Planned |
+| 4 | Threat hunting, incident investigation, enrichment and response | Planned |
 | 5 | Python detection validation, regression tests and CI/CD | Planned |
 | 6 | Hardening, reproducibility and recovery validation | Planned |
 
-[Detailed roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md) · [Documentation and change workflow](CONTRIBUTING.md)
+[Detailed roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md) · [Documentation workflow](CONTRIBUTING.md)
 
 ## Security and scope
 
-All security testing is limited to authorized lab assets. The environment is segmented, not air-gapped. Full inter-zone and IPv6 validation, the RED/WAN policy audit, endpoint hardening and backup restoration are pending. Review [firewall limitations](architecture/firewall-policy.md) before enabling vulnerable services or simulations.
+The lab is segmented, not air-gapped. Full RED/WAN/IPv6 policy checks, post-domain network regression, AD backup/restore and the historical DFSREvent check remain open. No vulnerable service or public inbound exposure is required. Review [firewall limitations](architecture/firewall-policy.md) before simulations.
 
-Do not commit credentials, raw configuration backups, private data or unsanitized captures. Review evidence and Git history before changing repository visibility.
+Do not commit credentials, raw configuration backups, private data or unsanitized event exports. Review evidence and Git history before changing repository visibility.

@@ -2,16 +2,16 @@
 
 [Project overview](../../README.md) · [IP addressing](../../architecture/ip-addressing.md) · [Firewall policy](../../architecture/firewall-policy.md) · [Acceptance tests](../../validation/ws01-network-acceptance-tests.md)
 
-**Baseline:** 26 November 2026 · Deployed, standalone (pre-domain).
+**Baseline:** 29 November 2026 · Deployed, domain joined. The initial standalone setup below is retained for reproduction.
 
-WS01 represents an employee workstation. Windows 11 Pro supports the planned Active Directory domain join and Group Policy. Native security controls remain enabled to provide a realistic endpoint for future telemetry and detection testing.
+WS01 represents an employee workstation. Windows 11 Pro is joined to `corp.example.test` and receives Group Policy. Native security controls remain enabled to provide a realistic endpoint for future telemetry and detection testing.
 
 ## Deployment
 
 | Parameter | Value |
 |---|---|
 | OS | Windows 11 Pro 26H2, build 26300.9457 (winver) |
-| CPU / RAM | 4 vCPUs / 6 GB (verified in guest) |
+| CPU / RAM | 4 vCPUs / 4 GB target (final RAM setting unconfirmed) |
 | Virtual disk | 80 GB (target allocation) |
 | Firmware | UEFI with Secure Boot |
 | TPM | Virtual TPM; present, ready, enabled, activated |
@@ -21,9 +21,9 @@ WS01 represents an employee workstation. Windows 11 Pro supports the planned Act
 
 Use the official Windows 11 x64 ISO, enable the virtual TPM and Secure Boot, and attach only VMnet2. Select Pro and the organizational setup option **Domain join instead** to create a local account. Install VMware Tools and applicable security updates. Keep credentials and VMware encryption passwords outside Git.
 
-Initial allocation (2 vCPUs/4 GB) showed 98% CPU and 80% RAM use in one observation. The new allocation is verified; performance improvement has not been measured. Do not disable security controls for performance.
+Keep native security controls enabled.
 
-## Network configuration
+## Initial network configuration (pre-domain)
 
 | Setting | Value |
 |---|---|
@@ -42,7 +42,7 @@ netsh interface ipv4 set dnsservers name="Ethernet0" static 10.10.10.1 primary
 
 Do not attach a second NAT adapter. Retain Public until Windows authenticates to the domain.
 
-## Time synchronization
+## Initial time synchronization (pre-domain)
 
 Run in elevated PowerShell to configure FW01 as the shared NTP reference:
 
@@ -79,8 +79,38 @@ Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Syste
 
 These are configuration checks, not a complete hardening audit. See the [evidence index](../../assets/screenshots/phase-1-ws01/README.md). Verify patch status and VMware guest isolation settings before simulations.
 
+## Domain integration
+
+After [DC01 deployment](../dc01/README.md), run on WS01 as local administrator. Keep the existing static IP and gateway.
+
+```powershell
+Set-DnsClientServerAddress -InterfaceAlias "Ethernet0" -ServerAddresses "10.10.10.10"
+Clear-DnsClientCache
+Resolve-DnsName dc01.corp.example.test -Type A
+Resolve-DnsName _ldap._tcp.dc._msdcs.corp.example.test -Type SRV
+Resolve-DnsName microsoft.com -Type A
+nltest /dsgetdc:corp.example.test /force
+w32tm /stripchart /computer:10.10.10.10 /dataonly /samples:5
+$Credential = Get-Credential -UserName "CORP\Administrator" -Message "Lab domain join"
+Add-Computer -DomainName "corp.example.test" -OUPath "OU=Workstations,OU=Corporate,DC=corp,DC=example,DC=test" -Credential $Credential -Restart -ErrorAction Stop
+```
+
+The lab uses a domain administrator for initial join only; delegate this operation narrowly in production. After reboot, use the local administrator or delegated workstation admin for privileged tasks.
+
+```powershell
+Test-ComputerSecureChannel -Verbose
+Get-NetConnectionProfile
+nltest /dsgetsite
+w32tm /config /syncfromflags:domhier /update
+Restart-Service W32Time
+w32tm /resync /rediscover
+w32tm /query /source
+```
+
+Observed: secure channel True, DomainAuthenticated, HQ-SITE, DC01 as NTP source (stratum 4), AD computer object in Workstations OU. Sign in as a standard domain user and verify with `whoami /groups`, `klist` and `gpresult /r /scope user`. See [AD acceptance](../../validation/ad-acceptance-tests.md) and [GPO and telemetry](../windows/group-policy.md).
+
 ## Recovery and next steps
 
-The operator confirmed the pre-domain snapshot `WS01-01-Clean-Security-Network-Validated`; see the [snapshot inventory](../vmware/virtual-networks.md). Restoration has not been tested. Next: deploy DC01, join the domain and repeat impacted tests. Sysmon and Wazuh are not installed yet.
+The operator confirmed the pre-domain snapshot `WS01-01-Clean-Security-Network-Validated`; see the [snapshot inventory](../vmware/virtual-networks.md). Restoration has not been tested. The proposed post-domain snapshot is `WS01-02-Domain-Joined-Security-Validated` (creation not confirmed). Repeat impacted network tests. Sysmon and Wazuh are not installed yet.
 
 References: [Windows installation media](https://www.microsoft.com/software-download/windows11), [Windows Time tools](https://learn.microsoft.com/en-us/windows-server/networking/windows-time-service/windows-time-service-tools-and-settings), [Windows Firewall](https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/windows-firewall/).

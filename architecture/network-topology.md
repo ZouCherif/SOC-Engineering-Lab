@@ -2,7 +2,7 @@
 
 [Project overview](../README.md) · [IP addressing plan](ip-addressing.md) · [Firewall policy](firewall-policy.md) · [Validation](../validation/network-acceptance-tests.md)
 
-**Baseline:** 26 November 2026 — network infrastructure in progress.
+**Baseline:** 29 November 2026 — network and identity baseline operational.
 
 ## 1. Design objectives
 
@@ -19,7 +19,7 @@ The four internal security zones are separate virtual Layer 2 segments. Each seg
 | Zone | VMware network | pfSense interface | Purpose |
 |---|---|---|---|
 | WAN | VMnet8 | em0 (wan) | Upstream connectivity through VMware NAT |
-| USERS | VMnet2 | em2 (opt1) | Employee workstations and future Active Directory services |
+| USERS | VMnet2 | em2 (opt1) | Employee workstations and Active Directory services |
 | DMZ | VMnet3 | em3 (opt2) | Application servers and future controlled web security scenarios |
 | SOC | VMnet4 | em1 (lan) | Security monitoring and administration |
 | RED | VMnet5 | em4 (opt3) | Dedicated adversary simulation environment |
@@ -59,7 +59,7 @@ No endpoint requires an additional NAT adapter. Outbound NAT provides address tr
 
 ## 6. Deployment status
 
-FW01, WEB01 and WS01 are deployed. Remaining endpoints are planned. The [IP addressing plan](ip-addressing.md) tracks allocation and status; the [WEB01](../validation/network-acceptance-tests.md) and [WS01](../validation/ws01-network-acceptance-tests.md) reports record tested flows and evidence.
+FW01, WEB01, WS01 and DC01 are deployed. SOC01 and RED01 are planned. See the [identity architecture](active-directory.md) for DNS, Kerberos and Group Policy. The [IP addressing plan](ip-addressing.md) tracks allocation and status; the [WEB01](../validation/network-acceptance-tests.md) and [WS01](../validation/ws01-network-acceptance-tests.md) reports record tested flows and evidence.
 
 ## 7. Security limitations
 

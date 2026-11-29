@@ -43,7 +43,7 @@ The observed WAN lease (`192.168.51.128`) is not a fixed address and may change.
 | WEB01 | DMZ | 10.10.20.10/24 | 10.10.20.1 | Configured and validated |
 | Physical host (VMnet4) | SOC | 10.10.30.254/24 | None on this adapter | Configured |
 | WS01 | USERS | 10.10.10.100/24 | 10.10.10.1 | Configured and validated |
-| DC01 | USERS | 10.10.10.10/24 | 10.10.10.1 | Planned |
+| DC01 | USERS | 10.10.10.10/24 | 10.10.10.1 | Configured and validated |
 | SOC01 | SOC | 10.10.30.10/24 | 10.10.30.1 | Planned |
 | RED01 | RED | 10.10.40.10/24 | 10.10.40.1 | Planned |
 
@@ -55,7 +55,7 @@ The host retains its normal Internet gateway. See the [VMnet4 address-conflict r
 
 - VMware DHCP remains enabled on VMnet8 for pfSense WAN connectivity.
 - VMware DHCP is disabled on VMnet2, VMnet3, VMnet4 and VMnet5.
-- WEB01, WS01 and the management adapter use static IPv4 addresses. Fixed addressing is planned for the remaining infrastructure endpoints.
+- WEB01, WS01, DC01 and the management adapter use static IPv4 addresses. Fixed addressing is planned for the remaining infrastructure endpoints.
 - A future DHCP service for USERS may be introduced when needed. Its scope must exclude gateway addresses, static hosts and any reserved addresses. No DHCP pool is allocated at this stage.
 
 ## 6. DNS and time synchronization
@@ -63,14 +63,12 @@ The host retains its normal Internet gateway. See the [VMnet4 address-conflict r
 | Endpoint | DNS | NTP / time source | State |
 |---|---|---|---|
 | WEB01 | 10.10.20.1 | 10.10.20.1 (Chrony) | Validated |
-| WS01 | 10.10.10.1 (pre-domain) | 10.10.10.1 (W32Time, pre-domain) | Validated |
-| DC01 | AD DNS after deployment | pfSense via the domain time hierarchy's authoritative root | Planned |
+| WS01 | 10.10.10.10 (DC01) | DC01.corp.example.test (domain hierarchy, stratum 4 observed) | Validated |
+| DC01 | 10.10.10.10 (self; IPv6 loopback also observed) | 10.10.10.1 (PDC emulator, stratum 3 observed) | Validated |
 | SOC01 | 10.10.30.1 | 10.10.30.1 | Planned |
 | RED01 | 10.10.40.1 if maintenance access is enabled | 10.10.40.1 if allowed | Planned |
 
-The planned internal DNS namespace is `corp.example.test`. WEB01 already uses it as its DNS search domain; the Active Directory domain has not yet been created.
-
-After Active Directory deployment, domain-joined workstations will use the domain DNS service and follow the Windows domain time hierarchy. The authoritative domain time source (the forest-root PDC emulator) is intended to synchronize with the internal pfSense NTP service.
+The internal AD namespace is `corp.example.test`. DC01 hosts AD-integrated DNS zones with secure dynamic updates and forwards external queries to FW01 (10.10.10.1), with root-hint fallback disabled. WEB01 continues to use its DMZ gateway for DNS and time. WS01 uses DC01 exclusively for IPv4 DNS and follows domain time. The PDC emulator synchronizes with FW01. See [identity architecture](active-directory.md).
 
 ## 7. Verification
 

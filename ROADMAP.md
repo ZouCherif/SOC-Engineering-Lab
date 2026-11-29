@@ -2,7 +2,7 @@
 
 [Project overview](README.md) · [Changelog](CHANGELOG.md)
 
-Implementation backlog, not a list of delivered capabilities. Phase 1 is in progress; next: DC01. Check an item only after implementation, validation and documentation.
+Implementation backlog, not a list of delivered capabilities. Phase 1 operational baseline is documented; remaining closure checks are tracked below. Next engineering milestone: Wazuh. Check an item only after implementation, validation and documentation.
 
 ## Phase 1 - Network Infrastructure
 
@@ -14,7 +14,11 @@ Implementation backlog, not a list of delivered capabilities. Phase 1 is in prog
 - [x] Linux server deployment
 - [x] DMZ network acceptance tests
 - [x] Windows workstation deployment and USERS acceptance tests
-- [ ] Active Directory deployment, DNS and Group Policy
+- [x] Active Directory deployment, DNS, domain join and Group Policy
+- [x] Native Windows security baseline, advanced auditing and PowerShell logging
+- [x] Eleven controlled Windows telemetry validation scenarios (15 event IDs)
+- [ ] Repeat impacted network checks after domain join; verify DFSREvent after historical warnings age out
+- [ ] Confirm coordinated DC01/WS01 recovery snapshots and supported AD backup
 - [ ] Full infrastructure validation, including RED, WAN, floating rules, port forwards and IPv6
 
 ## Phase 2 - Security Monitoring
@@ -57,4 +61,4 @@ Implementation backlog, not a list of delivered capabilities. Phase 1 is in prog
 
 Each phase requires a documented scope, verified configuration, positive and negative tests where applicable, evidence, known limitations and recovery considerations. Update the architecture and README as implementation changes. See the [documentation and change workflow](CONTRIBUTING.md).
 
-Planned technologies: Windows Server / Active Directory, Wazuh, Sysmon, auditd, Suricata, Sigma (rule translation or equivalent implementation as needed), MITRE ATT&CK, Atomic Red Team, Python, REST APIs, GitHub Actions and Ansible (if useful). No SIEM, detections, automated response or CI pipeline is operational yet.
+Planned technologies: Windows Server / Active Directory, Wazuh, Sysmon, auditd, Suricata, Sigma (rule translation or equivalent implementation as needed), MITRE ATT&CK, Atomic Red Team, Python, REST APIs, GitHub Actions and Ansible (if useful). Active Directory and native Windows logging are operational. No SIEM, detections, automated response or CI pipeline is operational yet.

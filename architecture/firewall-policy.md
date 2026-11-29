@@ -68,7 +68,7 @@ Gateway: `10.10.10.1/24`. This zone will contain workstations and the domain con
 | USERS-04 Block private network access | Block | Any | USERS subnets | PRIVATE_NETWORKS | Any | Yes |
 | USERS-05 Allow outbound web traffic | Pass | TCP | USERS subnets | Any | WEB_PORTS | No |
 
-The initial workstation will use pfSense for DNS and NTP. After domain deployment, domain-member DNS and time configuration will follow the Active Directory design. Connections between domain members on the same virtual segment do not traverse FW01.
+WS01 initially used pfSense for DNS and NTP; after domain join it uses DC01 (10.10.10.10) for both. DC01 forwards external DNS and synchronizes its PDC clock with the USERS gateway. Connections between domain members on VMnet2 do not traverse FW01; no new firewall rule was required. See [identity architecture](active-directory.md).
 
 ### 4.3 DMZ — VMnet3 / em3 (opt2)
 

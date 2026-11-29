@@ -6,6 +6,13 @@ Notable changes to the lab are recorded here. Git history contains detailed edit
 
 ### Added
 
+- DC01: Windows Server 2025 AD DS forest, DNS forwarding, domain time hierarchy, HQ-SITE and USERS subnet mapping.
+- Identity architecture: 12 custom OUs, seven security groups, nine enabled accounts and validated AGDLP nesting in a user token.
+- WS01 domain join, secure channel, Kerberos and scoped workstation administration; corrected GPP target SID and removed the unintended local group.
+- Four custom GPOs, domain password/lockout policy, role-specific advanced audit policies, command-line capture and PowerShell logging.
+- Circular Windows event log sizing, targeted AD SACLs, 11 telemetry scenarios covering 15 event IDs, and native security baseline checks.
+- AD deployment, policy and acceptance documentation; correlated event evidence and DFSR investigation.
+
 - VMware network segmentation: four internal security zones and one NAT uplink.
 - FW01: five active interfaces, automatic outbound NAT, internal DNS/NTP and 16 custom IPv4 interface rules.
 - WEB01: Ubuntu Server 26.04.1 LTS, static addressing and Chrony using FW01.
@@ -18,13 +25,14 @@ Notable changes to the lab are recorded here. Git history contains detailed edit
 
 ### Changed
 
-- Increased WS01 allocation to 4 vCPUs and 6 GB RAM after observing initial CPU and memory pressure.
+- Updated the architecture and inventory for the domain-joined workstation and deployed DC01.
 - Reorganized the README around demonstrated results, architecture and reproduction.
 - Centralized the detailed firewall inventory and test evidence; reduced duplicate instructions and low-value troubleshooting narrative.
 
 ### Known limitations
 
 - Additional USERS/SOC/RED/WAN and IPv6 validation, backup verification and recovery tests remain pending.
-- Wazuh, Active Directory, detection engineering and response automation are planned, not deployed.
+- DFSREvent still reports historical initialization warnings; current SYSVOL state and functional checks pass. Coordinated snapshots are proposed, not confirmed; AD restore is untested.
+- Wazuh, detection engineering and response automation are planned, not deployed.
 
 See the [roadmap](ROADMAP.md) for remaining work and the [WEB01 report](validation/network-acceptance-tests.md) and [WS01 report](validation/ws01-network-acceptance-tests.md) for the exact test scope.
