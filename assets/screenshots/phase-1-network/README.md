@@ -20,4 +20,4 @@ f090145a43c2fe3064683bf934695d96180c46644fe06af4c09080e564ce9e17  E04-fw01-firew
 151ef538335c62a060d9f3a344b393063bb73e5cf49a5d432137a6c14b1715a8  E05-web01-ntp-final-tracking.png
 ```
 
-The IPv4 address, default route and successful HTTPS response were confirmed by the operator during the original tests; dedicated screenshots of these positive checks are not included. See the [acceptance report](../../../validation/network-acceptance-tests.md) for limitations and reproduction steps.
+The IPv4 address, default route and successful HTTPS response were confirmed by the operator during the original tests; dedicated screenshots of these positive checks are not included. See the [acceptance report](../../../docs/reference/network.md#ref-web-tests) for limitations and reproduction steps.

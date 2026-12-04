@@ -1,57 +1,48 @@
-# Documentation and Change Workflow
+# Documentation and change workflow
 
-[Project overview](README.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
+[Home](README.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
 
-Treat documentation as part of the engineering deliverable. Write in clear technical English for readers familiar with networking and Linux/Windows administration. Retain lab-specific information, decisions and evidence; link to vendor guides for generic installation steps.
+The documentation serves two audiences: a reader discovering the project and an engineer reproducing or auditing the configuration. The main chapters should be understandable without opening the reference pages.
 
-## Where information belongs
+## Structure
 
-| Location | Responsibility |
+| Location | Purpose |
 |---|---|
-| `README.md` | Purpose, demonstrated results, architecture overview, reproduction entry point |
-| `ROADMAP.md` | Planned work and completion criteria |
-| `architecture/network-topology.md` | Trust boundaries and architecture decision register |
-| `architecture/ip-addressing.md` | Authoritative address and endpoint inventory |
-| `architecture/firewall-policy.md` | Ordered rules, aliases, flow matrix and limitations |
-| `infrastructure/<component>/` | Lab-specific installation and configuration procedures |
-| `validation/` | Dated test scope, commands, expected and observed results, evidence and limitations |
-| `assets/diagrams/` | Editable diagram sources and matching exports |
-| `assets/screenshots/` | Indexed, reviewed evidence |
-| `CHANGELOG.md` | Meaningful implementation and documentation changes |
+| README.md | Project purpose, architecture, key results and chronological navigation |
+| docs/NN-topic.md | Main walkthrough: objective, implementation, decisions, validation, result |
+| docs/reference/ | Detailed settings, command recipes, test evidence and dated limitations |
+| assets/diagrams/ | Editable diagram sources and matching rendered exports |
+| assets/screenshots/ | Original evidence and indexes |
+| ROADMAP.md / CHANGELOG.md | Planned work and significant changes |
 
-Avoid duplicate inventories. Short summaries may link to the authoritative document. Do not create empty sections or directories for future functionality.
+Do not create empty future chapters or folders. Add reusable scripts or sanitized configuration files only when there is a concrete implementation to maintain. Keep long commands and identifiers in references or collapsed sections.
 
-## Writing conventions
+## Writing style
 
-Use descriptive sentence-case headings, fenced code blocks with the correct language, tables for structured settings, relative links for repository content, and official vendor sources for version-specific behavior. State the machine and required privilege before commands; separate runnable commands from illustrative output. For a procedure, state prerequisites, required configuration, verification and recovery considerations when relevant.
+Write clear English in the first person when describing completed work. Explain an unfamiliar acronym at first use, then use the technical term consistently. Prefer short paragraphs, descriptive headings, a table for settings and a diagram for relationships. Place validation and the most informative evidence near the configuration it demonstrates.
 
-Use **Deployed**, **Planned**, **Rebuild target**, **Pending verification** and **Validated** consistently. Validated refers to a specific tested behavior, not general security. Keep historical test reports dated and preserve stable test and evidence IDs. A client timeout alone is not proof of firewall enforcement.
+For commands, identify the machine, privileges, prerequisites and whether the recipe is for a fresh build. Never imply that commands were executed if they are illustrative or reconstructed. Use **Deployed**, **Planned**, **Target**, **Pending verification**, and **Validated** consistently. Keep stable test IDs and historical test scope. Do not equate an expected block with a failed test or a recorded event with a detected attack.
 
-Record significant architecture decisions with an ID, context, decision and consequences. Use the lightweight register until a decision requires a separate ADR. Record troubleshooting only when it reveals a meaningful dependency, configuration issue, diagnostic method or security trade-off. Routine typos, transient installation clicks and generic learning notes do not belong in the project narrative.
+Retain significant troubleshooting when it explains a meaningful decision, diagnostic method or result. Routine installation clicks, typos and resource-tuning attempts are not part of the project narrative.
 
-## Definition of done
+## Review checklist
 
-Before committing an implementation change:
+- [ ] The chapter tells a coherent story without requiring the reference.
+- [ ] Settings and claims agree with the architecture, reference and roadmap.
+- [ ] Positive and negative tests distinguish expected behavior, observed result and evidence.
+- [ ] Commands are contextualized; long procedures are optional.
+- [ ] Relative links, section anchors, images and Markdown formatting are checked.
+- [ ] No planned capability is described as deployed or validated.
+- [ ] No credentials, raw backups or private data are committed.
+- [ ] Recovery limitations and material unresolved issues remain visible.
+- [ ] README metrics and changelog reflect only supported outcomes.
 
-- [ ] Update the canonical configuration, architecture and diagram source/export where applicable.
-- [ ] Explain meaningful decisions and risks; label unverified values and planned capabilities.
-- [ ] Run relevant positive and negative tests; record date, scope, expected/observed results and evidence.
-- [ ] Review relative links, rendered Markdown, command context and consistency of terminology.
-- [ ] Review new files and staged changes for secrets, personal data and unnecessary raw artifacts.
-- [ ] Update README metrics and roadmap only when supported; add a short changelog entry for meaningful changes.
-- [ ] Preserve a recovery point when needed and use a clear Git commit message (e.g. `docs:`, `feat:`, `test:`, `fix:`).
+Evidence is not a forensic acquisition. Preserve original screenshots or explicitly record redactions; review the entire Git history before any public release. A .gitignore does not remove tracked secrets.
 
-Record raw evidence only when useful; link or embed the most informative screenshots and keep an evidence index. If a capture is redacted, record that fact and calculate the checksum of the published derivative. Do not alter original evidence silently. Store credentials, raw pfSense XML, VM files and private material outside the repository. A .gitignore is not a secret scanner and does not remove tracked files or history. Review the full history before any public release.
+## Editorial references
 
-## References
-
-- [Google documentation best practices](https://google.github.io/styleguide/docguide/best_practices.html)
-- [Google developer documentation style guide](https://developers.google.com/style)
-- [Diátaxis documentation framework](https://diataxis.fr/start-here/)
-- [Write the Docs — Docs as Code](https://www.writethedocs.org/guide/docs-as-code/)
-- [GitHub — About READMEs](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes)
-- [Michael Nygard — Documenting architecture decisions](https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions)
-- [C4 model — Diagram notation](https://c4model.com/diagrams/notation)
-- [NIST SP 800-115 — Security testing and assessment](https://csrc.nist.gov/pubs/sp/800/115/final) (guidance, not a claim of compliance)
-- [Keep a Changelog](https://keepachangelog.com/)
-- [GitHub — Removing sensitive data](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository)
+- [Google Developer Documentation Style Guide](https://developers.google.com/style/) — clear, direct, audience-aware language and procedures.
+- [Diátaxis](https://diataxis.fr/start-here/) — separate explanations and technical references according to reader needs.
+- [GitHub: Organizing information with collapsed sections](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/organizing-information-with-collapsed-sections).
+- [Write the Docs: Docs as Code](https://www.writethedocs.org/guide/docs-as-code/).
+- [NIST SP 800-115](https://csrc.nist.gov/pubs/sp/800/115/final) — security testing guidance, not a claim of compliance.

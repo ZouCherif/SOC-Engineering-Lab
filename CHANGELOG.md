@@ -25,6 +25,9 @@ Notable changes to the lab are recorded here. Git history contains detailed edit
 
 ### Changed
 
+- Reorganized the documentation into two chronological walkthroughs and two optional technical references, preserving configuration recipes, historical test evidence and all original screenshots.
+- Simplified the project overview, explained technical terms in context, embedded relevant evidence beside implementation steps, and added chapter navigation.
+
 - Updated the architecture and inventory for the domain-joined workstation and deployed DC01.
 - Reorganized the README around demonstrated results, architecture and reproduction.
 - Centralized the detailed firewall inventory and test evidence; reduced duplicate instructions and low-value troubleshooting narrative.
@@ -35,4 +38,4 @@ Notable changes to the lab are recorded here. Git history contains detailed edit
 - DFSREvent still reports historical initialization warnings; current SYSVOL state and functional checks pass. Coordinated snapshots are proposed, not confirmed; AD restore is untested.
 - Wazuh, detection engineering and response automation are planned, not deployed.
 
-See the [roadmap](ROADMAP.md) for remaining work and the [WEB01 report](validation/network-acceptance-tests.md) and [WS01 report](validation/ws01-network-acceptance-tests.md) for the exact test scope.
+See the [roadmap](ROADMAP.md) for remaining work and the [WEB01 report](docs/reference/network.md#ref-web-tests) and [WS01 report](docs/reference/network.md#ref-workstation-tests) for the exact test scope.

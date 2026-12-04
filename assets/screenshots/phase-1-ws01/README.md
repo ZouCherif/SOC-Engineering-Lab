@@ -1,6 +1,6 @@
 # WS01 — Evidence index
 
-[Acceptance report](../../../validation/ws01-network-acceptance-tests.md) · [WS01 configuration](../../../infrastructure/ws01/README.md)
+[Acceptance report](../../../docs/reference/network.md#ref-workstation-tests) · [WS01 configuration](../../../docs/reference/network.md#ref-workstation)
 
 Eight original screenshots from 26 November 2026, copied without pixel changes. The SHA-256 checksums identify the included files. Review them before public release; internal addresses and background traffic are visible.
 

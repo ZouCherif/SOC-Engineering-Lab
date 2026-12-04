@@ -4,7 +4,9 @@
 
 Implementation backlog, not a list of delivered capabilities. Phase 1 operational baseline is documented; remaining closure checks are tracked below. Next engineering milestone: Wazuh. Check an item only after implementation, validation and documentation.
 
-## Phase 1 - Network Infrastructure
+## Phase 1 — Network infrastructure and Active Directory
+
+[Chapter 01 — Network](docs/01-network-infrastructure.md) · [Chapter 02 — Active Directory](docs/02-active-directory.md)
 
 - [x] Infrastructure design and resource allocation
 - [x] Virtual network configuration
@@ -59,6 +61,6 @@ Implementation backlog, not a list of delivered capabilities. Phase 1 operationa
 
 ## Exit criteria
 
-Each phase requires a documented scope, verified configuration, positive and negative tests where applicable, evidence, known limitations and recovery considerations. Update the architecture and README as implementation changes. See the [documentation and change workflow](CONTRIBUTING.md).
+Chapter numbers follow the chronological reading path; implementation phases retain the original project numbering. Each phase requires a documented scope, verified configuration, positive and negative tests where applicable, evidence, known limitations and recovery considerations. Update the architecture and README as implementation changes. See the [documentation and change workflow](CONTRIBUTING.md).
 
-Planned technologies: Windows Server / Active Directory, Wazuh, Sysmon, auditd, Suricata, Sigma (rule translation or equivalent implementation as needed), MITRE ATT&CK, Atomic Red Team, Python, REST APIs, GitHub Actions and Ansible (if useful). Active Directory and native Windows logging are operational. No SIEM, detections, automated response or CI pipeline is operational yet.
+Planned technologies: Wazuh, Sysmon, auditd, Suricata, Sigma (rule translation or equivalent implementation as needed), MITRE ATT&CK, Atomic Red Team, Python, REST APIs, GitHub Actions and Ansible (if useful). Active Directory and native Windows logging are operational. No SIEM, detections, automated response or CI pipeline is operational yet.
