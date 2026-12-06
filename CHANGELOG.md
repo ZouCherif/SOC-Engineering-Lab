@@ -31,6 +31,8 @@ Notable changes to the lab are recorded here. Git history contains detailed edit
 
 ### Changed
 
+- Recovered and published the DC01 Sysmon baseline (schema 4.91) and original selected event fields for process creation, network connection, file creation and DNS; distinguished local validation from manager-side receipt.
+
 - Restored the original simple topology layout for the README, with SOC01 marked operational; detailed telemetry flow diagram remains in Chapter 03. Preserved the historical Phase 1 topology.
 - Added the original selected JSON fields for pfSense alert 87702 and confirmed the localfile input and UFW defaults.
 - Documented WEB01's exact persistent Auditd baseline (14 loaded rules), Nginx site and active status of the three monitoring/application services from 6 December terminal exports; subsequent archive recovery confirmed six FIM and three Nginx alerts and the current Auditd alert inventory.
@@ -47,7 +49,7 @@ Notable changes to the lab are recorded here. Git history contains detailed edit
 
 - Additional USERS/SOC/RED/WAN and IPv6 validation, backup verification and recovery tests remain pending.
 - DFSREvent still reports historical initialization warnings; current SYSVOL state and functional checks pass. Coordinated snapshots are proposed, not confirmed; AD restore is untested.
-- Several Phase 2 configuration files and primary alert/log evidence were not recovered. The reference explicitly distinguishes historical operator reports, screenshot observations and proposed verification recipes. Rsyslog, Logrotate, six central agent group files and native pfSense rule definitions were recovered from 6 December terminal exports. Wazuh localfile, UFW defaults and original pfSense alert fields were subsequently confirmed. Sysmon XML, effective endpoint settings, exact HTTP status fields and selected raw Auditd records remain pending.
+- Several Phase 2 configuration files and primary alert/log evidence were not recovered. The reference explicitly distinguishes historical operator reports, screenshot observations and proposed verification recipes. Rsyslog, Logrotate, six central agent group files and native pfSense rule definitions were recovered from 6 December terminal exports. Wazuh localfile, UFW defaults and original pfSense alert fields were subsequently confirmed. DC01 Sysmon XML and four local event records were recovered; WS01 parity, matching central event evidence, effective endpoint settings, exact HTTP status fields and selected raw Auditd records remain pending.
 - Suricata running does not establish a successful signature match, EVE output or SIEM transport. Comprehensive detection engineering and response automation remain planned.
 
 See the [roadmap](ROADMAP.md) for remaining work and the [WEB01 report](docs/reference/network.md#ref-web-tests), [WS01 report](docs/reference/network.md#ref-workstation-tests) and [monitoring validation register](docs/reference/security-monitoring.md#ref-tests) for the exact test scope.

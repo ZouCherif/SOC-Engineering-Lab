@@ -28,7 +28,7 @@ Implementation backlog, not a list of delivered capabilities. Phase 1 operationa
 [Chapter 03 — Security monitoring](docs/03-security-monitoring.md) · [Technical reference and validation register](docs/reference/security-monitoring.md) · [Evidence](assets/screenshots/phase-2-monitoring/README.md)
 
 - [x] Wazuh deployment (all-in-one stack; dashboard observed)
-- [ ] Endpoint telemetry collection — three agents enrolled as reported, selected native Windows/Sysmon tests reported; six FIM lifecycle alerts, Nginx and Auditd alert ingestion confirmed; remaining endpoint exports, HTTP status-specific evidence and regression pending
+- [ ] Endpoint telemetry collection — three agents enrolled as reported, selected native Windows tests reported; DC01 Sysmon baseline and four local events confirmed, WS01 parity and exact manager receipt pending; six FIM lifecycle alerts, Nginx and Auditd alert ingestion confirmed; remaining endpoint exports, HTTP status-specific evidence and regression pending
 - [ ] Network telemetry collection — pfSense normalization and rule 87702 confirmed by original alert field export; Suricata installed and running on DMZ, positive/negative marker tests, local EVE and SIEM transport pending
 - [ ] Log retention and normalization — pfSense rotation reported; normalization/rotation stanzas exported; post-rotation ingestion and Wazuh retention pending
 - [ ] Verify and sanitize actual deployed configurations, complete evidence register and confirm monitoring scope/limitations

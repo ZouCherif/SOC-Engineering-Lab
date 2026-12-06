@@ -195,7 +195,39 @@ The operator exported `/var/ossec/etc/shared/windows-common/agent.conf` on 6 Dec
 | 11 | File creation | 914 | 2318 |
 | 22 | DNS query | 918 | 2323 |
 
-M13 (5 December) independently shows Wazuh dashboard alerts for DC01 and WS01, including rules 60106 (Windows logon success), 60137 (logoff), 67027 (process creation) and 62108 (Defender scan finished). Do not use these Wazuh rule IDs as Windows event IDs. Sysmon configuration source, schema/version, exclusion filters and exact marker commands were not recovered, so they are not fabricated.
+M13 (5 December) independently shows Wazuh dashboard alerts for DC01 and WS01, including rules 60106 (Windows logon success), 60137 (logoff), 67027 (process creation) and 62108 (Defender scan finished). Do not use these Wazuh rule IDs as Windows event IDs.
+
+### DC01 deployed Sysmon baseline — 6 December export
+
+- Service `Sysmon` running; driver `SysmonDrv`; binary `C:\WINDOWS\system32\sysmon.exe`.
+- Active configuration path `C:\SOC-Lab\Sysmon\sysmon-baseline.xml`; schema 4.91; SHA-256 hashing; CRL checking enabled.
+- Active configuration hash displayed by Sysmon: `17271818818E907A8EC880B245D798102977D770A9422E6E878DB172791CC0C8`. This is the displayed configuration hash, not an independently verified hash of the repository copy. The XML was transcribed from the operator's Get-Content output; file encoding and line endings are not established.
+- [Complete exported XML](../../assets/evidence/phase-2-monitoring/sysmon-baseline.xml). The installed binary version and WS01 parity remain unverified.
+
+| Event | Policy | Scope / rationale |
+|---|---|---|
+| 1, 6, 8 | Empty exclude | Process creation, driver loading, remote threads without explicit exclusions |
+| 3 | OR include | Destination IP begins with 10.10. or image ends with one of eight selected executable names; not restricted to connections satisfying both |
+| 10 | OR include | Target image ends with lsass.exe, winlogon.exe or csrss.exe |
+| 11 | OR include | Temp, Downloads, Startup paths or five executable/script suffixes |
+| 12–14 | OR include | Selected Run, Winlogon, Services, IFEO and TaskCache registry paths |
+| 17–22, 25 | Empty exclude for configured event groups | Named pipes, WMI subscriptions, DNS and process tampering without explicit exclusions |
+| 2, 5, 7, 9, 15, 23, 24, 26 | Empty include | Suppressed in this baseline |
+
+The filters balance collection scope and storage, rather than asserting detection coverage. Broad categories can be noisy; the network filter can miss external traffic from other programs, and the registry/file filters omit paths outside the listed criteria. Event 7 DLL loading is explicitly disabled. No advanced category is considered validated solely because its filter is configured.
+
+### DC01 original local events
+
+The four historical RecordIds were recovered via Get-WinEvent. See [selected original fields](../../assets/evidence/phase-2-monitoring/dc01-sysmon-events.md).
+
+| ID / RecordId | UTC time on 5 December 2026 | Observed |
+|---|---|---|
+| 1 / 2297 | 20:18:37.938 | cmd.exe with harmless echo marker; PowerShell parent; SHA256 present |
+| 3 / 2304 | 20:18:38.070 | PowerShell TCP connection 10.10.10.10:55751 to 10.10.10.1:53 |
+| 11 / 2318 | 20:18:48.314 | PowerShell creates SOC-SYSMON-E2E-DC01.txt in Temp |
+| 22 / 2323 | 20:18:51.793 | PowerShell queries packages.wazuh.com, status 0 |
+
+All four local event types are confirmed. The network event and DNS query are different observations, not proof that the TCP connection was the same DNS lookup. The file event matches the Temp filter; the network event satisfies both the internal destination prefix and PowerShell image filter. Central Wazuh receipt of these exact records remains historically reported, not independently verified by the local export.
 
 ### Verification recipe (Windows hosts; administrative PowerShell)
 
@@ -677,7 +709,7 @@ Stable IDs below are assigned during documentation to identify historical observ
 | MON-009 | Agent enrollment | Three agents connected | Reported | IDs 001–003; point-in-time state |
 | MON-010 | Windows alert ingestion | WS01 and DC01 alerts in SIEM | Observed | M13 |
 | MON-011 | Native Windows archive events | 4688, 4103, 4104, 1000/1001 received | Reported | Both hosts; archives reset to no |
-| MON-012 | Sysmon event collection | 1, 3, 11, 22 received | Reported | Eight RecordIds above |
+| MON-012 | Sysmon event collection | 1, 3, 11, 22 generated and received | Observed locally on DC01; WS01 and central receipt reported | Four original DC01 events; matching manager evidence pending |
 | MON-013 | Auditd running and central ingestion | Active rules; lost/backlog checked; audit alerts | Observed (service, rules and alert inventory); historical 0/0 reported | 6 December terminal exports; 107 command and 237 permission-check alerts |
 | MON-014 | FIM file creation | Rule 554 | Observed | Two marker paths; archived JSON |
 | MON-015 | FIM file modification | Rule 550 | Observed | Two marker paths; archived JSON |
@@ -706,7 +738,7 @@ The 100-image source archive includes 31 December captures. No primary December 
 |---|---|---|
 | Medium | Sanitized raw and normalized firewall message pair | SOC01/FW01; Rsyslog, localfile, native rules and alert JSON already exported |
 | High | Actual group memberships and effective agent settings | SOC01 and agents; six central group files already exported; omit authentication secrets |
-| High | Actual Sysmon XML, version and selected original event records | WS01/DC01; preserve record IDs and timestamps; sanitize fields |
+| High | WS01 Sysmon configuration parity and original events; installed version and manager-side event evidence | DC01 XML and four local events recovered; preserve RecordIds and timestamps; sanitize fields |
 | Medium | HTTP status fields, selected raw audit event and effective local/merged agent settings | WEB01 and Wazuh; FIM/Nginx alert fields and audit alert counts recovered; do not copy sensitive file contents |
 | High | Final generated Suricata address groups, enabled categories, EVE and actual loaded custom rule | FW01; export only relevant sanitized portions |
 | Medium | DMZ-06 and port alias | FW01; UFW numbered rules and defaults confirmed |

@@ -1,0 +1,91 @@
+<Sysmon schemaversion="4.91">
+
+  <HashAlgorithms>SHA256</HashAlgorithms>
+
+  <EventFiltering>
+
+    <!-- Event 1: Process creation -->
+    <ProcessCreate onmatch="exclude" />
+
+    <!-- Event 3: Network connections -->
+    <RuleGroup name="Network monitoring" groupRelation="or">
+      <NetworkConnect onmatch="include">
+        <DestinationIp condition="begin with">10.10.</DestinationIp>
+        <Image condition="end with">\powershell.exe</Image>
+        <Image condition="end with">\pwsh.exe</Image>
+        <Image condition="end with">\curl.exe</Image>
+        <Image condition="end with">\certutil.exe</Image>
+        <Image condition="end with">\mshta.exe</Image>
+        <Image condition="end with">\rundll32.exe</Image>
+        <Image condition="end with">\wscript.exe</Image>
+        <Image condition="end with">\cscript.exe</Image>
+      </NetworkConnect>
+    </RuleGroup>
+
+    <!-- Event 6: Driver loading -->
+    <DriverLoad onmatch="exclude" />
+
+    <!-- Event 7: Disable DLL loading telemetry -->
+    <ImageLoad onmatch="include" />
+
+    <!-- Event 8: Remote thread creation -->
+    <CreateRemoteThread onmatch="exclude" />
+
+    <!-- Event 10: Sensitive process access -->
+    <RuleGroup name="Sensitive processes" groupRelation="or">
+      <ProcessAccess onmatch="include">
+        <TargetImage condition="end with">\lsass.exe</TargetImage>
+        <TargetImage condition="end with">\winlogon.exe</TargetImage>
+        <TargetImage condition="end with">\csrss.exe</TargetImage>
+      </ProcessAccess>
+    </RuleGroup>
+
+    <!-- Event 11: File creation -->
+    <RuleGroup name="File monitoring" groupRelation="or">
+      <FileCreate onmatch="include">
+        <TargetFilename condition="contains">\Temp\</TargetFilename>
+        <TargetFilename condition="contains">\Downloads\</TargetFilename>
+        <TargetFilename condition="contains">\Startup\</TargetFilename>
+        <TargetFilename condition="end with">.exe</TargetFilename>
+        <TargetFilename condition="end with">.ps1</TargetFilename>
+        <TargetFilename condition="end with">.vbs</TargetFilename>
+        <TargetFilename condition="end with">.bat</TargetFilename>
+        <TargetFilename condition="end with">.hta</TargetFilename>
+      </FileCreate>
+    </RuleGroup>
+
+    <!-- Events 12-14: Registry activity -->
+    <RuleGroup name="Registry monitoring" groupRelation="or">
+      <RegistryEvent onmatch="include">
+        <TargetObject condition="contains">\CurrentVersion\Run</TargetObject>
+        <TargetObject condition="contains">\CurrentVersion\Winlogon</TargetObject>
+        <TargetObject condition="contains">\CurrentControlSet\Services\</TargetObject>
+        <TargetObject condition="contains">\Image File Execution Options\</TargetObject>
+        <TargetObject condition="contains">\Schedule\TaskCache\</TargetObject>
+      </RegistryEvent>
+    </RuleGroup>
+
+    <!-- Events 17-18: Named pipes -->
+    <PipeEvent onmatch="exclude" />
+
+    <!-- Events 19-21: WMI subscriptions -->
+    <WmiEvent onmatch="exclude" />
+
+    <!-- Event 22: DNS queries -->
+    <DnsQuery onmatch="exclude" />
+
+    <!-- Event 25: Process tampering -->
+    <ProcessTampering onmatch="exclude" />
+
+    <!-- Disable additional telemetry for this baseline -->
+    <ProcessTerminate onmatch="include" />
+    <FileCreateTime onmatch="include" />
+    <RawAccessRead onmatch="include" />
+    <FileCreateStreamHash onmatch="include" />
+    <FileDelete onmatch="include" />
+    <FileDeleteDetected onmatch="include" />
+    <ClipboardChange onmatch="include" />
+
+  </EventFiltering>
+
+</Sysmon>

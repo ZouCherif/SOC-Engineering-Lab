@@ -6,3 +6,6 @@ See the [validation register](../../../docs/reference/security-monitoring.md#ref
 
 - [WEB01 FIM and Nginx alert fields](web01-fim-nginx.json): nine selected original records from the 5 December compressed Wazuh alert archive, recovered on 6 December. Re-formatted as a JSON array, with values preserved; no raw messages or sensitive file contents included.
 - [WEB01 current alert inventory](web01-alert-inventory.md): counts aggregated from the operator's 6 December terminal output for agent 003; evidence of ingestion, not attack frequency.
+
+- [DC01 Sysmon baseline XML](sysmon-baseline.xml): original configuration text exported on 6 December, transcribed without claiming byte-for-byte identity.
+- [DC01 Sysmon local events](dc01-sysmon-events.md): selected original fields from four local Windows event records; manager-side receipt is a separate check.
