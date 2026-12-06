@@ -70,9 +70,9 @@ The existing rule inventory in [Network reference](network.md#ref-firewall-polic
 |---|---|---|---|---|---|
 | USERS-06 Allow WS01 Wazuh communication | Pass / IPv4 / TCP | 10.10.10.100 | 10.10.30.10 | WAZUH_AGENT_PORTS | Before USERS-04 |
 | USERS-07 Allow DC01 Wazuh communication | Pass / IPv4 / TCP | 10.10.10.10 | 10.10.30.10 | WAZUH_AGENT_PORTS | Before USERS-04 |
-| DMZ-06 | Pass / IPv4 / TCP | 10.10.20.10 | 10.10.30.10 | WAZUH_AGENT_PORTS | Before DMZ-04 (reported) |
+| DMZ-06 Allow WEB01 Wazuh communication | Pass / IPv4 / TCP | 10.10.20.10 | 10.10.30.10 | WAZUH_AGENT_PORTS | Before DMZ-04 (M33) |
 
-Source ports unrestricted. M12 directly shows the USERS rule order: USERS-01 DNS, USERS-02 NTP, USERS-03 block firewall, USERS-06, USERS-07, USERS-04 block private, USERS-05 outbound web. The new rules do not change DNS/NTP or the explicit management restrictions. Capture the DMZ rule and alias contents in the live firewall before treating the entire delta as screenshot-verified. Log settings for each new rule were not recovered. State table entries can survive a rule change; verify fresh connections.
+Source ports unrestricted. M12 directly shows the USERS rule order: USERS-01 DNS, USERS-02 NTP, USERS-03 block firewall, USERS-06, USERS-07, USERS-04 block private, USERS-05 outbound web. The new rules do not change DNS/NTP or the explicit management restrictions. M33 independently confirms the DMZ-06 source, destination, TCP protocol, port alias and rule position. Its logging indicator is enabled. The numerical contents of the alias are reported in the implementation notes, not visible in these screenshots. State table entries can survive a rule change; verify fresh connections.
 
 ### SOC01 host firewall
 
@@ -93,11 +93,11 @@ The operator's 6 December `ufw status numbered` output confirms UFW active and e
 
 | Host | ID | Groups recovered | Observed state |
 |---|---|---|---|
-| WS01 | 001 | windows-common, windows-workstations | Active during implementation; disconnected in later 6 December listing |
-| DC01 | 002 | windows-common, windows-domain-controllers | Active; common policy synchronized |
-| WEB01 | 003 | default, linux-common, linux-web-servers | Active in 6 December listing; groups reported synchronized |
+| WS01 | 001 | default, windows-common, windows-workstations | Active (M32) |
+| DC01 | 002 | default, windows-common, windows-domain-controllers | Active (M32) |
+| WEB01 | 003 | default, linux-common, linux-web-servers | Active (M32) |
 
-The Windows common group contained two agents; exact group membership order and effective per-agent settings remain unverified. The manager listing does not establish why WS01 was disconnected.
+M32 confirms all three remote agents active simultaneously on 6 December and agent version 4.14.11 for each. All three belong to the default group; the Windows common group contains two agents and the Linux common group one. The UI collapses the third per-agent group, so full role-specific membership and effective per-agent settings remain based on implementation records. An earlier listing showed WS01 disconnected; M32 is a later point-in-time observation.
 
 ### Connectivity verification recipe
 
@@ -478,7 +478,7 @@ The dedicated ruleset selects only filterlog from FW01's SOC address, writes a r
 </localfile>
 ```
 
-Raw before/after samples remain pending. Do not modify the vendor decoder to reproduce this design.
+The indexed alert now provides an actual normalized log sample and its decoded fields (section 5 below). A corresponding pre-normalization packet/message capture is not available. Do not modify the vendor decoder to reproduce this design.
 
 ### Native Wazuh rule chain
 
@@ -502,7 +502,9 @@ The installed `/var/ossec/ruleset/rules/0540-pfsense_rules.xml` confirms the nat
 | Wazuh alert | Rule 87702, level 10 |
 | Threshold recorded | 18 events in 45 seconds; ignore 240 seconds |
 
-The [original alert fields](../../assets/evidence/phase-2-monitoring/pfsense-87702.json) identify the manager as agent 000, decoder `pf`, timestamp `2026-12-06T00:24:59.260+0100` and the normalized log path. The interface em3 comes from the earlier test record, not the JSON. The preceding 18 raw events were not exported; TCP retransmissions can contribute multiple events to one connection attempt.
+The [original alert fields](../../assets/evidence/phase-2-monitoring/pfsense-87702.json) identify the manager as agent 000, decoder `pf`, timestamp `2026-12-06T00:24:59.260+0100` and the normalized log path. M35 independently confirms that the alert is indexed and visible in Threat Hunting.
+
+The [indexed message export](../../assets/evidence/phase-2-monitoring/pfsense-87702-indexed-messages.json) adds the actual normalized `full_log`, predecoder fields and 11 lines in `previous_output`. All 12 visible messages identify em3, tracker 1795623733, action block and TCP traffic from WEB01 to SOC01:443. Their source ports differ. This is stronger evidence of repeated blocked traffic, but the export is not the full set of 18 events used by the rule and does not establish 18 distinct sessions. The index date is 5 December because the event's UTC timestamp is 23:24:59.260Z; its local timestamp is 6 December 00:24:59.260 CET.
 
 ### Verification recipe (SOC01; administrator)
 
@@ -573,23 +575,23 @@ Stable IDs below are assigned during documentation to identify historical observ
 | MON-003 | Time sync | FW01 selected, comparable timestamps | Reported (+1.061 ms sample) | Operator record |
 | MON-004 | Wazuh install/dashboard | Installer completes; dashboard opens | Observed | M06, M07 |
 | MON-005 | Wazuh service and index health | Active services, Filebeat output, green indexer | Reported | 23/23 shards; TLS 1.2 |
-| MON-006 | USERS firewall exceptions | Specific hosts allowed before private block | Observed | M12 |
+| MON-006 | USERS and DMZ firewall exceptions | Specific hosts allowed before private block | Observed | M12, M33; alias numeric contents reported |
 | MON-007 | Windows endpoint TCP 1514 and 1515 | Reachable from authorized agents | Reported | WS01, DC01 |
 | MON-008 | Windows endpoint TCP 443 and 55000 | Unreachable from endpoint networks | Reported | WS01, DC01 |
-| MON-009 | Agent enrollment | Three agents enrolled and transmitting | Observed | Manager records identify agents 001–003; simultaneous active state reported |
+| MON-009 | Agent enrollment | Three agents enrolled and transmitting | Observed | M32 shows all three active; manager records identify agents 001–003 |
 | MON-010 | Windows alert ingestion | WS01 and DC01 alerts in SIEM | Observed | M13 |
 | MON-011 | Native Windows archive events | 4688, 4103, 4104, 1000/1001 received | Reported | Both hosts; archives reset to no |
 | MON-012 | Sysmon event collection | 1, 3, 11, 22 generated and received | Observed end to end (8/8 selected records) | Eight local and matching manager archive records |
 | MON-013 | Auditd running and central ingestion | Active rules; lost/backlog checked; audit alerts | Observed (service, rules and alert inventory); historical 0/0 reported | 6 December terminal exports; 107 command and 237 permission-check alerts |
-| MON-014 | FIM file creation | Rule 554 | Observed | Two marker paths; archived JSON |
-| MON-015 | FIM file modification | Rule 550 | Observed | Two marker paths; archived JSON |
-| MON-016 | FIM file deletion | Rule 553 | Observed | Two marker paths; archived JSON |
+| MON-014 | FIM file creation | Rule 554 | Observed | Two marker paths; M34a/M34b and archived JSON |
+| MON-015 | FIM file modification | Rule 550 | Observed | Two marker paths; M34a/M34b and archived JSON |
+| MON-016 | FIM file deletion | Rule 553 | Observed | Two marker paths; M34a/M34b and archived JSON |
 | MON-017 | Local HTTP 200 | Benign success recorded | Reported | WEB01 |
 | MON-018 | Local HTTP 403 | Access/error records; expected alert | Alert ingestion observed; status reported | 31101/31301 archived JSON omits HTTP status |
 | MON-019 | Local HTTP 404 | Access record; expected alert | Alert ingestion observed; status reported | 31101 archived JSON omits HTTP status |
 | MON-020 | Firewall Syslog direct decoding | Parse received message | Reported failed | RFC3164 and RFC5424 attempts |
-| MON-021 | Normalized firewall ingestion | Native decoder processes normalized event | Observed | Exact configuration and 87702 JSON; raw sample missing |
-| MON-022 | Repeated WEB01 → SOC01:443 deny | Rule 87702 alert | Observed | [Original alert fields](../../assets/evidence/phase-2-monitoring/pfsense-87702.json); level 10, tracker 1795623733 |
+| MON-021 | Normalized firewall ingestion | Native decoder processes normalized event | Observed | Exact configuration and indexed normalized message |
+| MON-022 | Repeated WEB01 → SOC01:443 deny | Rule 87702 alert | Observed | M35, [decoded alert](../../assets/evidence/phase-2-monitoring/pfsense-87702.json) and [normalized messages](../../assets/evidence/phase-2-monitoring/pfsense-87702-indexed-messages.json) |
 | MON-023 | Logrotate | Rotated file, correct permissions | Reported | filter.log.1, 0640 syslog:adm |
 | MON-027 | Post-rotation ingestion / retention | Continued ingestion and verified policies | Pending | Stanza exported; live continuity and index retention pending |
 | MON-028 | Comprehensive telemetry regression | All required sources, positive/negative tests | Pending | Scope to define before Phase 2 exit |
@@ -603,10 +605,9 @@ The implementation is supported by original screenshots and selected terminal/JS
 
 | Remaining check | Purpose |
 |---|---|
-| DMZ-06 and port alias | Confirm the complete firewall policy delta visually |
-| Current agent inventory and group assignment | Demonstrate all three endpoints and their intended policies |
+| Port alias numeric contents and full group assignment | Improve exact reproducibility; M32/M33 confirm the active agents and firewall rule |
 | Exact WS01 XML and effective endpoint settings | Improve reproducibility; displayed Sysmon filters match DC01 but hashes differ |
-| HTTP status fields, selected Auditd raw event and before/after Syslog sample | Strengthen already confirmed ingestion evidence; no need to repeat the historical tests solely for screenshots |
+| HTTP status fields, selected Auditd raw event and original pre-normalization Syslog message | Optional supporting detail; the normalized message and alert are now available |
 | Post-rotation ingestion and Wazuh retention | Confirm continuity and storage lifecycle |
 | Broader regression, IPv6 and recovery | Tracked in the [roadmap](../../ROADMAP.md) |
 

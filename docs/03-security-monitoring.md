@@ -78,9 +78,17 @@ TCP 1514 carries agent events; TCP 1515 is used for enrollment. I placed these e
 
 ![USERS firewall policy with two Wazuh exceptions](../assets/screenshots/phase-2-monitoring/M12-users-agent-firewall-rules.png)
 
-*Evidence M12 — WS01 and DC01 have individual access rules ahead of the general block. The WEB01 rule is recorded in the implementation notes; its firewall screenshot is still missing.*
+*Evidence M12 — WS01 and DC01 have individual access rules ahead of the general block.*
 
-The selected connectivity tests confirmed access to the agent ports while dashboard and API access remained blocked from endpoint networks. I enrolled all three machines and assigned monitoring groups according to their roles.
+![DMZ firewall policy with restricted WEB01 agent access](../assets/screenshots/phase-2-monitoring/M33-dmz-agent-firewall-rule.png)
+
+*Evidence M33 — DMZ-06 allows WEB01 to reach SOC01 using the Wazuh port alias, before DMZ-04 blocks private-network access.*
+
+The selected Windows connectivity tests confirmed access to the agent ports while dashboard and API access remained blocked. I enrolled all three machines and assigned monitoring groups according to their roles.
+
+![Three active endpoint agents in Wazuh](../assets/screenshots/phase-2-monitoring/M32-wazuh-active-agents.png)
+
+*Evidence M32 — WS01, DC01 and WEB01 are active simultaneously, all running agent version 4.14.11 (6 December).*
 
 | Group | Purpose |
 |---|---|
@@ -158,7 +166,13 @@ I created, modified and deleted a harmless test file in each monitored directory
 | Modify | 550 | Passed | Passed |
 | Delete | 553 | Passed | Passed |
 
-**Result: 6/6 expected alerts received.** The [original alert fields](../assets/evidence/phase-2-monitoring/web01-fim-nginx.json) identify both test paths and all three operations. A file change is an investigation signal, not automatically malicious.
+**Result: 6/6 expected alerts received and visible in the dashboard.**
+
+![WEB01 web content file creation, modification and deletion in Wazuh](../assets/screenshots/phase-2-monitoring/M34a-fim-web-content.png)
+
+*Evidence M34a — the three web-content test alerts. [M34b shows the three Nginx configuration test alerts](../assets/screenshots/phase-2-monitoring/M34b-fim-nginx-config.png). The [original alert fields](../assets/evidence/phase-2-monitoring/web01-fim-nginx.json) identify both paths and all six events.*
+
+A file change is an investigation signal, not automatically malicious.
 
 ### Collect application logs
 
@@ -205,7 +219,11 @@ I tested the existing segmentation policy by attempting an unauthorized HTTPS co
 | Wazuh rule | 87702 — level 10 |
 | Rule condition | Repeated blocks from the same source, frequency 18 in 45 seconds |
 
-**Result: the expected firewall decision was correlated with a central alert.** The [original alert fields](../assets/evidence/phase-2-monitoring/pfsense-87702.json) confirm the source, destination, action and rule.
+**Result: the expected firewall decision was correlated with a central alert.**
+
+![Native pfSense repeated-block alert in Wazuh Threat Hunting](../assets/screenshots/phase-2-monitoring/M35-pfsense-correlated-alert.png)
+
+*Evidence M35 — the indexed level-10 alert at 00:24:59 on 6 December. The [decoded alert fields](../assets/evidence/phase-2-monitoring/pfsense-87702.json) and [original normalized messages from the indexed alert](../assets/evidence/phase-2-monitoring/pfsense-87702-indexed-messages.json) confirm the blocked traffic, interface em3 and source/destination addresses.*
 
 This is a native Wazuh rule, not a custom detection I authored. Multiple blocked packets can belong to a single connection attempt, so the alert is not proof of 18 attacks or a credential brute-force attempt.
 
@@ -216,7 +234,7 @@ To prevent the normalized firewall log from growing indefinitely, I configured L
 | Test | Result |
 |---|---|
 | Wazuh deployment | Dashboard accessible |
-| Agent enrollment | Three endpoints enrolled |
+| Agent enrollment | Three endpoints enrolled and active simultaneously |
 | Endpoint access restrictions | Selected permitted and denied connections tested |
 | Native Windows alerts | Visible for both Windows hosts |
 | Sysmon collection | 8/8 matching local and manager records |

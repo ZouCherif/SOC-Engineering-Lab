@@ -49,7 +49,7 @@ The lab runs on a Windows host using VMware Workstation Pro. Four separate virtu
 | **11/11 Windows logging scenarios passed** | 15 distinct event IDs, including logons, process execution and directory changes |
 | **Windows telemetry validated within selected scope** | Dashboard alerts from WS01/DC01 and 8/8 matched Sysmon records in the manager archive |
 | **Linux telemetry validated within selected scope** | Six FIM lifecycle alerts across two directories, three Nginx alerts and central Auditd alert ingestion |
-| **Firewall-to-SIEM detection validated** | Repeated blocked connections correlated using a native Wazuh rule |
+| **Firewall-to-SIEM detection validated** | Repeated blocked traffic correlated using a native Wazuh rule |
 
 For example, I diagnosed an incorrect local administrator group configuration, traced it to a missing target identifier in the Group Policy configuration, corrected it and verified both administrator and standard-user access. See the [investigation](docs/02-active-directory.md#6-delegate-workstation-administration). During monitoring integration, I also separated Syslog transport from decoding by introducing Rsyslog normalization after direct Wazuh decoding failed; see [firewall integration](docs/03-security-monitoring.md#6-integrate-firewall-logs).
 

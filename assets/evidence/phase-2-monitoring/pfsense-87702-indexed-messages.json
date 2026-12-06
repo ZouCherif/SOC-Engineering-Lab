@@ -1,0 +1,43 @@
+{
+  "_index": "wazuh-alerts-4.x-2026.12.05",
+  "_source": {
+    "predecoder": {
+      "hostname": "fw01.corp.example.test",
+      "program_name": "filterlog",
+      "timestamp": "Dec  6 00:24:58"
+    },
+    "agent": {
+      "name": "soc01",
+      "id": "000"
+    },
+    "previous_output": "Dec  6 00:24:57 fw01.corp.example.test filterlog[46089]: 1,114,,1795623733,em3,match,block,in,4,0x0,,64,33026,0,DF,6,tcp,60,10.10.20.10,10.10.30.10,39058,443,0,S,843713235,,64240,,mss;sackOK;TS;nop;wscale\nDec  6 00:24:58 fw01.corp.example.test filterlog[46089]: 1,114,,1795623733,em3,match,block,in,4,0x0,,64,62391,0,DF,6,tcp,60,10.10.20.10,10.10.30.10,39072,443,0,S,1211003331,,64240,,mss;sackOK;TS;nop;wscale\nDec  6 00:24:56 fw01.corp.example.test filterlog[46089]: 1,114,,1795623733,em3,match,block,in,4,0x0,,64,56370,0,DF,6,tcp,60,10.10.20.10,10.10.30.10,39048,443,0,S,2820873238,,64240,,mss;sackOK;TS;nop;wscale\nDec  6 00:24:55 fw01.corp.example.test filterlog[46089]: 1,114,,1795623733,em3,match,block,in,4,0x0,,64,17712,0,DF,6,tcp,60,10.10.20.10,10.10.30.10,35244,443,0,S,1036319638,,64240,,mss;sackOK;TS;nop;wscale\nDec  6 00:24:56 fw01.corp.example.test filterlog[46089]: 1,114,,1795623733,em3,match,block,in,4,0x0,,64,10232,0,DF,6,tcp,60,10.10.20.10,10.10.30.10,39050,443,0,S,1166786418,,64240,,mss;sackOK;TS;nop;wscale\nDec  6 00:24:55 fw01.corp.example.test filterlog[46089]: 1,114,,1795623733,em3,match,block,in,4,0x0,,64,37999,0,DF,6,tcp,60,10.10.20.10,10.10.30.10,35230,443,0,S,1509528002,,64240,,mss;sackOK;TS;nop;wscale\nDec  6 00:24:54 fw01.corp.example.test filterlog[46089]: 1,114,,1795623733,em3,match,block,in,4,0x0,,64,52827,0,DF,6,tcp,60,10.10.20.10,10.10.30.10,35222,443,0,S,2409901693,,64240,,mss;sackOK;TS;nop;wscale\nDec  6 00:24:54 fw01.corp.example.test filterlog[46089]: 1,114,,1795623733,em3,match,block,in,4,0x0,,64,13669,0,DF,6,tcp,60,10.10.20.10,10.10.30.10,35216,443,0,S,296187009,,64240,,mss;sackOK;TS;nop;wscale\nDec  6 00:24:53 fw01.corp.example.test filterlog[46089]: 1,114,,1795623733,em3,match,block,in,4,0x0,,64,11697,0,DF,6,tcp,60,10.10.20.10,10.10.30.10,35206,443,0,S,3408742291,,64240,,mss;sackOK;TS;nop;wscale\nDec  6 00:24:53 fw01.corp.example.test filterlog[46089]: 1,114,,1795623733,em3,match,block,in,4,0x0,,64,42752,0,DF,6,tcp,60,10.10.20.10,10.10.30.10,35204,443,0,S,4067208061,,64240,,mss;sackOK;TS;nop;wscale\nDec  6 00:24:52 fw01.corp.example.test filterlog[46089]: 1,114,,1795623733,em3,match,block,in,4,0x0,,64,19663,0,DF,6,tcp,60,10.10.20.10,10.10.30.10,35190,443,0,S,2158314344,,64240,,mss;sackOK;TS;nop;wscale",
+    "data": {
+      "protocol": "tcp",
+      "srcip": "10.10.20.10",
+      "dstport": "443",
+      "length": "0",
+      "action": "block",
+      "srcport": "39088",
+      "dstip": "10.10.30.10",
+      "id": "1795623733"
+    },
+    "rule": {
+      "level": 10,
+      "description": "Multiple pfSense firewall blocks events from same source.",
+      "frequency": 18,
+      "firedtimes": 1,
+      "id": "87702"
+    },
+    "location": "/var/log/pfsense/filter.log",
+    "decoder": {
+      "name": "pf"
+    },
+    "full_log": "Dec  6 00:24:58 fw01.corp.example.test filterlog[46089]: 1,114,,1795623733,em3,match,block,in,4,0x0,,64,56182,0,DF,6,tcp,60,10.10.20.10,10.10.30.10,39088,443,0,S,2862030638,,64240,,mss;sackOK;TS;nop;wscale",
+    "timestamp": "2026-12-06T00:24:59.260+0100"
+  },
+  "fields": {
+    "timestamp": [
+      "2026-12-05T23:24:59.260Z"
+    ]
+  }
+}

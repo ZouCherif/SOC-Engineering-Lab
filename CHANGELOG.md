@@ -31,6 +31,8 @@ Notable changes to the lab are recorded here. Git history contains detailed edit
 
 ### Changed
 
+- Added dashboard evidence of three active agents, six file integrity alerts and the indexed firewall correlation alert; confirmed DMZ rule ordering and preserved the original normalized firewall messages.
+
 - Added restricted agent access without relaxing the inter-zone policy; separated endpoint collection from firewall Syslog reception.
 - Extended WEB01 with Nginx, Auditd and real-time file monitoring; verified the selected Windows and Linux monitoring flows.
 - Aligned the README and chapter structure with the original project documentation; separated implementation, configuration reference and evidence. Deferred unfinished network IDS documentation.
