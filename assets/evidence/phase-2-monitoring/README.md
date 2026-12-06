@@ -9,3 +9,5 @@ See the [validation register](../../../docs/reference/security-monitoring.md#ref
 
 - [DC01 Sysmon baseline XML](sysmon-baseline.xml): original configuration text exported on 6 December, transcribed without claiming byte-for-byte identity.
 - [DC01 Sysmon local events](dc01-sysmon-events.md): selected original fields from four local Windows event records; manager-side receipt is a separate check.
+
+- [WS01 Sysmon local events](ws01-sysmon-events.md): selected original fields from four local Windows event records and active configuration summary; matching manager records remain a separate check.

@@ -110,7 +110,7 @@ I temporarily enabled JSON archives on the manager to confirm raw reception of s
 
 ### Extend visibility with Sysmon
 
-Sysmon (System Monitor) adds structured endpoint telemetry beyond the default Windows logs. I deployed it on WS01 and DC01 and configured Wazuh to read `Microsoft-Windows-Sysmon/Operational`. The reported validation recorded four event types on both endpoints:
+Sysmon (System Monitor) adds structured endpoint telemetry beyond the default Windows logs. I deployed it on WS01 and DC01 and configured Wazuh to read `Microsoft-Windows-Sysmon/Operational`. The original local event exports now confirm four event types on each endpoint:
 
 | Sysmon Event ID | Activity | WS01 record ID | DC01 record ID |
 |---|---|---:|---:|
@@ -121,7 +121,7 @@ Sysmon (System Monitor) adds structured endpoint telemetry beyond the default Wi
 
 Record IDs identify local Windows event records; they are not Wazuh rule IDs. On 6 December I recovered the original DC01 configuration and all four local events from 5 December. The [baseline XML](../assets/evidence/phase-2-monitoring/sysmon-baseline.xml) uses schema 4.91 and SHA-256, with broad process creation and DNS collection and selective network, file, registry and sensitive-process access monitoring. Empty include filters deliberately suppress selected categories, including image loading, to limit event volume.
 
-The [DC01 event evidence](../assets/evidence/phase-2-monitoring/dc01-sysmon-events.md) links a benign command execution, a TCP DNS connection, a temporary marker file and a DNS query to the expected event IDs. Three events share the same PowerShell process GUID, which also appears as the parent of the command process. These are local event-generation proofs; central receipt was previously reported, but the corresponding manager records have not yet been recovered. WS01 configuration parity and local event exports remain to be confirmed. See the [Windows reference](reference/security-monitoring.md#ref-windows).
+The [DC01](../assets/evidence/phase-2-monitoring/dc01-sysmon-events.md) and [WS01](../assets/evidence/phase-2-monitoring/ws01-sysmon-events.md) event exports confirm eight expected local records: process creation, TCP connection to the gateway DNS port, temporary marker file creation and a DNS query on each endpoint. Within each host, the three PowerShell events share the parent process GUID from the command process. Both active configuration displays show the same listed filter categories and conditions, but their displayed configuration hashes differ; identical XML bytes are not established. These are local event-generation proofs; central receipt was previously reported, but the corresponding manager records have not yet been recovered. See the [Windows reference](reference/security-monitoring.md#ref-windows).
 
 ## 5. Collect Linux and web server telemetry
 
@@ -234,7 +234,7 @@ The screenshot shows the beginning of the rule in the editor; the full line abov
 | Wazuh deployment | Installed; dashboard accessible | M04, M06, M07; health checks reported |
 | Restricted agent access | USERS exceptions visible; selected positive and negative port checks reported | M12; operator records |
 | Windows alert ingestion | Observed on both Windows endpoints | M13 |
-| Native and Sysmon raw telemetry | DC01: four local Sysmon event types confirmed; central receipt and WS01 validation historically reported | [DC01 original event fields](../assets/evidence/phase-2-monitoring/dc01-sysmon-events.md); matching manager records pending |
+| Native and Sysmon raw telemetry | Eight local Sysmon records confirmed on WS01/DC01; central receipt historically reported | [DC01](../assets/evidence/phase-2-monitoring/dc01-sysmon-events.md), [WS01](../assets/evidence/phase-2-monitoring/ws01-sysmon-events.md); matching manager records pending |
 | Linux monitoring | Six FIM lifecycle alerts, three Nginx alerts and central Auditd alert ingestion confirmed | M14 platform; [original selected fields](../assets/evidence/phase-2-monitoring/web01-fim-nginx.json) and [alert inventory](../assets/evidence/phase-2-monitoring/web01-alert-inventory.md) |
 | Firewall log integration | Rsyslog normalization and level-10 alert validated | Exact configuration and [original alert field export](../assets/evidence/phase-2-monitoring/pfsense-87702.json) |
 | Log rotation | Rotated file and permissions reported | Recovered operator result |

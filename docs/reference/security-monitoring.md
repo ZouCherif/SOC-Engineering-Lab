@@ -202,7 +202,7 @@ M13 (5 December) independently shows Wazuh dashboard alerts for DC01 and WS01, i
 - Service `Sysmon` running; driver `SysmonDrv`; binary `C:\WINDOWS\system32\sysmon.exe`.
 - Active configuration path `C:\SOC-Lab\Sysmon\sysmon-baseline.xml`; schema 4.91; SHA-256 hashing; CRL checking enabled.
 - Active configuration hash displayed by Sysmon: `17271818818E907A8EC880B245D798102977D770A9422E6E878DB172791CC0C8`. This is the displayed configuration hash, not an independently verified hash of the repository copy. The XML was transcribed from the operator's Get-Content output; file encoding and line endings are not established.
-- [Complete exported XML](../../assets/evidence/phase-2-monitoring/sysmon-baseline.xml). The installed binary version and WS01 parity remain unverified.
+- [Complete exported XML](../../assets/evidence/phase-2-monitoring/sysmon-baseline.xml). The installed binary version remains unverified. WS01's active configuration display matches the listed DC01 filters, but the displayed configuration hashes differ.
 
 | Event | Policy | Scope / rationale |
 |---|---|---|
@@ -228,6 +228,19 @@ The four historical RecordIds were recovered via Get-WinEvent. See [selected ori
 | 22 / 2323 | 20:18:51.793 | PowerShell queries packages.wazuh.com, status 0 |
 
 All four local event types are confirmed. The network event and DNS query are different observations, not proof that the TCP connection was the same DNS lookup. The file event matches the Temp filter; the network event satisfies both the internal destination prefix and PowerShell image filter. Central Wazuh receipt of these exact records remains historically reported, not independently verified by the local export.
+
+### WS01 active configuration and original local events
+
+The 6 December `sysmon.exe -c` export shows service Sysmon running, driver SysmonDrv, the same configuration path, schema 4.91, SHA256, network and DNS enabled, image loading disabled and CRL checking enabled. The displayed filters and group relations match the DC01 output. The WS01 displayed configuration hash is `59229A76137BBF91CD206D8AF9C4EE5F5C022EE0EE1CEA09F430FF46ED9BE665`, different from DC01. The cause of the difference has not been established; the original WS01 XML and file encoding/line endings were not exported. No binary or byte-level parity is claimed and no reconfiguration was performed.
+
+| ID / RecordId | UTC time on 5 December 2026 | Observed |
+|---|---|---|
+| 1 / 895 | 20:18:59.966 | cmd.exe with harmless echo marker; PowerShell parent; SHA256 present |
+| 3 / 901 | 20:19:00.117 | PowerShell TCP connection 10.10.10.100:56829 to 10.10.10.1:53 |
+| 11 / 914 | 20:19:10.431 | PowerShell creates SOC-SYSMON-E2E-WS01.txt in Temp |
+| 22 / 918 | 20:19:10.417 | PowerShell queries packages.wazuh.com, status 0 |
+
+See [selected original WS01 fields](../../assets/evidence/phase-2-monitoring/ws01-sysmon-events.md). The file and DNS timestamps are retained as emitted, without inferring an exact causal order. The three PowerShell events share the parent ProcessGuid from Event 1. Across both hosts, 8/8 expected local event records are confirmed; matching central records remain pending. The local events do not prove the TCP/53 connection carried the displayed DNS query.
 
 ### Verification recipe (Windows hosts; administrative PowerShell)
 
@@ -709,7 +722,7 @@ Stable IDs below are assigned during documentation to identify historical observ
 | MON-009 | Agent enrollment | Three agents connected | Reported | IDs 001–003; point-in-time state |
 | MON-010 | Windows alert ingestion | WS01 and DC01 alerts in SIEM | Observed | M13 |
 | MON-011 | Native Windows archive events | 4688, 4103, 4104, 1000/1001 received | Reported | Both hosts; archives reset to no |
-| MON-012 | Sysmon event collection | 1, 3, 11, 22 generated and received | Observed locally on DC01; WS01 and central receipt reported | Four original DC01 events; matching manager evidence pending |
+| MON-012 | Sysmon event collection | 1, 3, 11, 22 generated and received | Observed locally on DC01 and WS01 (8/8); central receipt reported | Eight original local records; matching manager evidence pending |
 | MON-013 | Auditd running and central ingestion | Active rules; lost/backlog checked; audit alerts | Observed (service, rules and alert inventory); historical 0/0 reported | 6 December terminal exports; 107 command and 237 permission-check alerts |
 | MON-014 | FIM file creation | Rule 554 | Observed | Two marker paths; archived JSON |
 | MON-015 | FIM file modification | Rule 550 | Observed | Two marker paths; archived JSON |
@@ -738,7 +751,7 @@ The 100-image source archive includes 31 December captures. No primary December 
 |---|---|---|
 | Medium | Sanitized raw and normalized firewall message pair | SOC01/FW01; Rsyslog, localfile, native rules and alert JSON already exported |
 | High | Actual group memberships and effective agent settings | SOC01 and agents; six central group files already exported; omit authentication secrets |
-| High | WS01 Sysmon configuration parity and original events; installed version and manager-side event evidence | DC01 XML and four local events recovered; preserve RecordIds and timestamps; sanitize fields |
+| High | Manager-side Sysmon event evidence; WS01 original XML and installed versions | Both active filter displays and eight original local events recovered; configuration hashes differ; preserve RecordIds and timestamps |
 | Medium | HTTP status fields, selected raw audit event and effective local/merged agent settings | WEB01 and Wazuh; FIM/Nginx alert fields and audit alert counts recovered; do not copy sensitive file contents |
 | High | Final generated Suricata address groups, enabled categories, EVE and actual loaded custom rule | FW01; export only relevant sanitized portions |
 | Medium | DMZ-06 and port alias | FW01; UFW numbered rules and defaults confirmed |
