@@ -535,8 +535,9 @@ Inspect one sanitized recent `filter.log` line and use `/var/ossec/bin/wazuh-log
 | HOME_NET | HOME_NET_DMZ, custom 10.10.20.0/24; automatic address selections disabled |
 | EXTERNAL_NET | Default; expected !$HOME_NET; generated variable not exported |
 | Rules | ET Open, updates every 12h; native protocol/anomaly categories; flowbit resolution enabled |
-| Capture | AutoFP, promiscuous mode, snaplen 1518; remaining performance settings as configured in UI |
+| Capture | AutoFP, promiscuous mode enabled, snaplen 1518 |
 | EVE output | FILE; alerts, HTTP/TLS extended metadata, DNS, HTTP2, QUICv1, flow, SSH, tracked files, statistics and anomalies selected |
+| Rule categories | 30 ET Open categories and 11 native Suricata categories; complete selection below |
 | Payload / packet dump | Disabled; no packet capture or file-store enabled |
 | EVE path | /var/log/suricata/suricata_em361772/eve.json (observed) |
 

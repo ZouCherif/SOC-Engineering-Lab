@@ -233,7 +233,38 @@ To prevent the normalized firewall log from growing indefinitely, I configured L
 
 ## 8. Integrate Suricata network intrusion detection
 
-Firewall logs describe policy decisions but do not inspect application-layer content. I deployed Suricata on FW01's DMZ interface (em3) in IDS mode, using ET Open and a DMZ-specific HOME_NET. I kept blocking disabled so that detection could be tested independently of policy enforcement. The sensor observes traffic on that interface, not every internal connection.
+Firewall logs describe policy decisions but do not inspect application-layer content. I deployed Suricata on FW01 to add network intrusion detection (NIDS) and protocol-level visibility to the existing endpoint and firewall monitoring.
+
+### Configure the sensor and detection scope
+
+I selected the DMZ interface (em3) because it carries routed traffic to WEB01, the lab's application server. I configured Suricata 8.0.7 in IDS mode and kept Block Offenders disabled. This separates detection from enforcement: pfSense continues to enforce segmentation, while Suricata inspects traffic reaching the monitored interface.
+
+| Configuration | Decision and purpose |
+|---|---|
+| HOME_NET | Dedicated `HOME_NET_DMZ` definition covering 10.10.20.0/24, rather than automatically including all local networks |
+| Rule source | Emerging Threats Open (ET Open), with automatic updates every 12 hours |
+| Detection baseline | 30 ET Open categories and 11 native Suricata categories selected; flowbit dependency resolution enabled |
+| Capture | AutoFP run mode, promiscuous mode enabled, 1518-byte snap length; initial performance settings retained |
+| Enforcement | IDS only; no automatic blocking |
+
+The selected rules cover threats such as exploits, web attacks, malware, command-and-control indicators, reconnaissance and suspicious DNS activity. Native rules add protocol, decoder and stream anomaly detection. This selection establishes the initial detection baseline; it does not demonstrate that every category detects its intended threats.
+
+### Define the network telemetry
+
+I configured EVE JSON output to retain structured events that support both alert triage and later investigation, rather than exporting only short alert messages.
+
+| Event family | Investigation value |
+|---|---|
+| Alerts and anomalies | Signature matches and unusual protocol or stream behavior |
+| DNS, HTTP, HTTP/2, TLS, SSH and QUIC | Requests, responses and available protocol metadata |
+| Flows and tracked files | Network endpoints, traffic direction, volume and available file metadata |
+| Statistics | Sensor health and packet-processing indicators |
+
+I enabled extended HTTP and TLS metadata and disabled payload dumps, packet capture and file extraction for this initial baseline. This limits storage and unnecessary content collection while preserving useful network context. Encrypted application payloads are not made visible by this configuration.
+
+The sensor observes traffic on the DMZ interface, not every internal connection. The [technical reference](reference/security-monitoring.md#ref-suricata) records the exact selected rule categories, configured options and scope limitations.
+
+The following custom rule is a controlled acceptance test of this baseline and the SIEM integration, not the primary detection capability of the sensor.
 
 ### Validate a controlled HTTP signature
 
