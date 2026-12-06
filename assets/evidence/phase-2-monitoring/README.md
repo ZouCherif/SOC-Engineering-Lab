@@ -11,3 +11,5 @@ See the [validation register](../../../docs/reference/security-monitoring.md#ref
 - [DC01 Sysmon local events](dc01-sysmon-events.md): selected original fields from four local Windows event records; manager-side receipt is a separate check.
 
 - [WS01 Sysmon local events](ws01-sysmon-events.md): selected original fields from four local Windows event records and active configuration summary; matching manager records remain a separate check.
+
+- [Sysmon manager archive evidence](sysmon-manager-events.json): selected original fields from eight records in `ossec-archive-05.json.gz`, recovered on 6 December. Matches the local records from both Windows hosts. Omitted unrelated fields; not a full raw archive or alert export.

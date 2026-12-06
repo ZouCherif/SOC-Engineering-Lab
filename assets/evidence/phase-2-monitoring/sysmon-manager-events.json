@@ -1,0 +1,190 @@
+[
+  {
+    "timestamp": "2026-12-05T21:18:38.975+0100",
+    "agent": {
+      "id": "002",
+      "name": "DC01",
+      "ip": "10.10.10.10"
+    },
+    "decoder": {
+      "name": "windows_eventchannel"
+    },
+    "eventID": "1",
+    "recordID": "2297",
+    "channel": "Microsoft-Windows-Sysmon/Operational",
+    "eventData": {
+      "utcTime": "2026-12-05 20:18:37.938",
+      "processGuid": "{ba3b6add-719d-6b14-2706-000000000c00}",
+      "processId": "1596",
+      "image": "C:\\\\Windows\\\\System32\\\\cmd.exe",
+      "commandLine": "\\\"C:\\\\WINDOWS\\\\system32\\\\cmd.exe\\\" /c \\\"echo SOC-SYSMON-E2E-DC01\\\"",
+      "hashes": "SHA256=64AFC6DB3AAD1289533662E2D79E27DD55C7DCDB8CD918B08E145AD82AD5ACB4",
+      "parentProcessGuid": "{ba3b6add-6958-6b14-eb04-000000000c00}",
+      "parentProcessId": "3600"
+    }
+  },
+  {
+    "timestamp": "2026-12-05T21:18:40.400+0100",
+    "agent": {
+      "id": "002",
+      "name": "DC01",
+      "ip": "10.10.10.10"
+    },
+    "decoder": {
+      "name": "windows_eventchannel"
+    },
+    "eventID": "3",
+    "recordID": "2304",
+    "channel": "Microsoft-Windows-Sysmon/Operational",
+    "eventData": {
+      "utcTime": "2026-12-05 20:18:38.070",
+      "processGuid": "{ba3b6add-6958-6b14-eb04-000000000c00}",
+      "processId": "3600",
+      "image": "C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe",
+      "ruleName": "Network monitoring",
+      "protocol": "tcp",
+      "sourceIp": "10.10.10.10",
+      "sourcePort": "55751",
+      "destinationIp": "10.10.10.1",
+      "destinationPort": "53"
+    }
+  },
+  {
+    "timestamp": "2026-12-05T21:18:48.766+0100",
+    "agent": {
+      "id": "002",
+      "name": "DC01",
+      "ip": "10.10.10.10"
+    },
+    "decoder": {
+      "name": "windows_eventchannel"
+    },
+    "eventID": "11",
+    "recordID": "2318",
+    "channel": "Microsoft-Windows-Sysmon/Operational",
+    "eventData": {
+      "utcTime": "2026-12-05 20:18:48.314",
+      "processGuid": "{ba3b6add-6958-6b14-eb04-000000000c00}",
+      "processId": "3600",
+      "image": "C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe",
+      "ruleName": "File monitoring",
+      "targetFilename": "C:\\\\Users\\\\Administrator\\\\AppData\\\\Local\\\\Temp\\\\SOC-SYSMON-E2E-DC01.txt"
+    }
+  },
+  {
+    "timestamp": "2026-12-05T21:18:54.713+0100",
+    "agent": {
+      "id": "002",
+      "name": "DC01",
+      "ip": "10.10.10.10"
+    },
+    "decoder": {
+      "name": "windows_eventchannel"
+    },
+    "eventID": "22",
+    "recordID": "2323",
+    "channel": "Microsoft-Windows-Sysmon/Operational",
+    "eventData": {
+      "utcTime": "2026-12-05 20:18:51.793",
+      "processGuid": "{ba3b6add-6958-6b14-eb04-000000000c00}",
+      "processId": "3600",
+      "image": "C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe",
+      "queryName": "packages.wazuh.com",
+      "queryStatus": "0"
+    }
+  },
+  {
+    "timestamp": "2026-12-05T21:19:01.034+0100",
+    "agent": {
+      "id": "001",
+      "name": "WS01",
+      "ip": "10.10.10.100"
+    },
+    "decoder": {
+      "name": "windows_eventchannel"
+    },
+    "eventID": "1",
+    "recordID": "895",
+    "channel": "Microsoft-Windows-Sysmon/Operational",
+    "eventData": {
+      "utcTime": "2026-12-05 20:18:59.966",
+      "processGuid": "{0ef02020-71b3-6b14-c908-000000000b00}",
+      "processId": "4424",
+      "image": "C:\\\\Windows\\\\System32\\\\cmd.exe",
+      "commandLine": "\\\"C:\\\\WINDOWS\\\\system32\\\\cmd.exe\\\" /c \\\"echo SOC-SYSMON-E2E-WS01\\\"",
+      "hashes": "SHA256=CCD79A7568EA9240CCD6FE124807B9D3E4DBC3A4CF92954299AC3029F4A91D02",
+      "parentProcessGuid": "{0ef02020-5b6d-6b14-7105-000000000b00}",
+      "parentProcessId": "8280"
+    }
+  },
+  {
+    "timestamp": "2026-12-05T21:19:02.183+0100",
+    "agent": {
+      "id": "001",
+      "name": "WS01",
+      "ip": "10.10.10.100"
+    },
+    "decoder": {
+      "name": "windows_eventchannel"
+    },
+    "eventID": "3",
+    "recordID": "901",
+    "channel": "Microsoft-Windows-Sysmon/Operational",
+    "eventData": {
+      "utcTime": "2026-12-05 20:19:00.117",
+      "processGuid": "{0ef02020-5b6d-6b14-7105-000000000b00}",
+      "processId": "8280",
+      "image": "C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe",
+      "ruleName": "Network monitoring",
+      "protocol": "tcp",
+      "sourceIp": "10.10.10.100",
+      "sourcePort": "56829",
+      "destinationIp": "10.10.10.1",
+      "destinationPort": "53"
+    }
+  },
+  {
+    "timestamp": "2026-12-05T21:19:10.740+0100",
+    "agent": {
+      "id": "001",
+      "name": "WS01",
+      "ip": "10.10.10.100"
+    },
+    "decoder": {
+      "name": "windows_eventchannel"
+    },
+    "eventID": "11",
+    "recordID": "914",
+    "channel": "Microsoft-Windows-Sysmon/Operational",
+    "eventData": {
+      "utcTime": "2026-12-05 20:19:10.431",
+      "processGuid": "{0ef02020-5b6d-6b14-7105-000000000b00}",
+      "processId": "8280",
+      "image": "C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe",
+      "ruleName": "File monitoring",
+      "targetFilename": "C:\\\\Users\\\\adm.a.miller\\\\AppData\\\\Local\\\\Temp\\\\SOC-SYSMON-E2E-WS01.txt"
+    }
+  },
+  {
+    "timestamp": "2026-12-05T21:19:11.862+0100",
+    "agent": {
+      "id": "001",
+      "name": "WS01",
+      "ip": "10.10.10.100"
+    },
+    "decoder": {
+      "name": "windows_eventchannel"
+    },
+    "eventID": "22",
+    "recordID": "918",
+    "channel": "Microsoft-Windows-Sysmon/Operational",
+    "eventData": {
+      "utcTime": "2026-12-05 20:19:10.417",
+      "processGuid": "{0ef02020-5b6d-6b14-7105-000000000b00}",
+      "processId": "8280",
+      "image": "C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe",
+      "queryName": "packages.wazuh.com",
+      "queryStatus": "0"
+    }
+  }
+]

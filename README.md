@@ -47,7 +47,7 @@ The lab runs on a Windows host using VMware Workstation Pro. Four separate virtu
 | **12 organizational units, 7 groups, 9 active employee/admin accounts** | Structured identities and separation of privileges |
 | **4 custom Group Policy Objects** | Workstation administration, role-specific auditing and PowerShell logging |
 | **11/11 Windows logging scenarios passed** | 15 distinct event IDs, including logons, process execution and directory changes |
-| **Central Windows alert ingestion observed** | Dashboard shows alerts from WS01 and DC01; three endpoint agents enrolled according to recovered deployment records |
+| **Windows telemetry validated within selected scope** | Dashboard alerts from WS01/DC01 and 8/8 matched Sysmon records in the manager archive |
 | **Linux telemetry validated within selected scope** | Six FIM lifecycle alerts across two directories, three Nginx alerts and central Auditd alert ingestion |
 | **Firewall-to-SIEM detection validated** | Native rule 87702, level 10; original alert fields confirm the controlled WEB01 → SOC01 deny test |
 | **Suricata DMZ sensor running** | Passive IDS on em3, blocking disabled; signature and EVE integration not yet validated |

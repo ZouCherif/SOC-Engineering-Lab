@@ -154,9 +154,9 @@ The Phase 1 AD chapter remains the authority for GPOs, local audit policy, time,
 | System | eventchannel | Recovered configuration record |
 | Microsoft-Windows-PowerShell/Operational | eventchannel | 4103, 4104 reported received |
 | Microsoft-Windows-Windows Defender/Operational | eventchannel | 1000/1001 reported; M13 rule 62108 |
-| Microsoft-Windows-Sysmon/Operational | eventchannel | Event 1, 3, 11, 22 reported received |
+| Microsoft-Windows-Sysmon/Operational | eventchannel | Eight matching records recovered from manager archive |
 
-The manager temporarily used `logall_json` to inspect raw events and then reverted it to `no`. Do not conflate an archive entry with an alert or an indexed event. The original archive records are not included.
+The manager temporarily used `logall_json` to inspect raw events and then reverted it to `no`. Do not conflate an archive entry with an alert or an indexed event. Selected original Sysmon archive fields are now included; original native Windows archive records remain uncollected.
 
 ### Centralized group configuration — exported 6 December 2026
 
@@ -227,7 +227,7 @@ The four historical RecordIds were recovered via Get-WinEvent. See [selected ori
 | 11 / 2318 | 20:18:48.314 | PowerShell creates SOC-SYSMON-E2E-DC01.txt in Temp |
 | 22 / 2323 | 20:18:51.793 | PowerShell queries packages.wazuh.com, status 0 |
 
-All four local event types are confirmed. The network event and DNS query are different observations, not proof that the TCP connection was the same DNS lookup. The file event matches the Temp filter; the network event satisfies both the internal destination prefix and PowerShell image filter. Central Wazuh receipt of these exact records remains historically reported, not independently verified by the local export.
+All four local event types are confirmed. The network event and DNS query are different observations, not proof that the TCP connection was the same DNS lookup. The file event matches the Temp filter; the network event satisfies both the internal destination prefix and PowerShell image filter. Central Wazuh receipt of these exact records is corroborated by the separate manager archive export below.
 
 ### WS01 active configuration and original local events
 
@@ -240,7 +240,26 @@ The 6 December `sysmon.exe -c` export shows service Sysmon running, driver Sysmo
 | 11 / 914 | 20:19:10.431 | PowerShell creates SOC-SYSMON-E2E-WS01.txt in Temp |
 | 22 / 918 | 20:19:10.417 | PowerShell queries packages.wazuh.com, status 0 |
 
-See [selected original WS01 fields](../../assets/evidence/phase-2-monitoring/ws01-sysmon-events.md). The file and DNS timestamps are retained as emitted, without inferring an exact causal order. The three PowerShell events share the parent ProcessGuid from Event 1. Across both hosts, 8/8 expected local event records are confirmed; matching central records remain pending. The local events do not prove the TCP/53 connection carried the displayed DNS query.
+See [selected original WS01 fields](../../assets/evidence/phase-2-monitoring/ws01-sysmon-events.md). The file and DNS timestamps are retained as emitted, without inferring an exact causal order. The three PowerShell events share the parent ProcessGuid from Event 1. Across both hosts, 8/8 expected local event records and their matching manager archive records are confirmed. The local events do not prove the TCP/53 connection carried the displayed DNS query.
+
+### End-to-end Sysmon collection — original manager archive
+
+On 6 December the operator recovered the eight historical records from `/var/ossec/logs/archives/2026/Dec/ossec-archive-05.json.gz`. The archive contains raw collected events from the earlier temporary JSON archiving window; this is distinct from the daily alerts archive. The matching key is agent ID + channel + RecordId + Event ID; process GUIDs and selected payload fields were also compared with the local Windows evidence.
+
+| Host | Event ID | RecordId | Sysmon UTC time (5 Dec) | Manager timestamp (CET, 5 Dec) | Observed difference |
+|---|---:|---:|---|---|---:|
+| DC01 | 1 | 2297 | 20:18:37.938 | 21:18:38.975 | 1.037 s |
+| DC01 | 3 | 2304 | 20:18:38.070 | 21:18:40.400 | 2.330 s |
+| DC01 | 11 | 2318 | 20:18:48.314 | 21:18:48.766 | 0.452 s |
+| DC01 | 22 | 2323 | 20:18:51.793 | 21:18:54.713 | 2.920 s |
+| WS01 | 1 | 895 | 20:18:59.966 | 21:19:01.034 | 1.068 s |
+| WS01 | 3 | 901 | 20:19:00.117 | 21:19:02.183 | 2.066 s |
+| WS01 | 11 | 914 | 20:19:10.431 | 21:19:10.740 | 0.309 s |
+| WS01 | 22 | 918 | 20:19:10.417 | 21:19:11.862 | 1.445 s |
+
+All eight records identify the expected source agent, Sysmon Operational channel and `windows_eventchannel` decoder. Observed timestamp differences range from 0.309 to 2.920 seconds (mean 1.453 seconds, n=8), after converting the manager timestamps to UTC. These are sample event-to-archive timestamp differences, subject to clock offsets and processing semantics, not an SLA, benchmark of network latency or detection/alert latency. No claim is made that every generated event is retained or that each record generated an alert.
+
+[Selected original manager archive fields](../../assets/evidence/phase-2-monitoring/sysmon-manager-events.json). The published selection preserves original field values, omits unrelated session metadata and does not include full raw messages.
 
 ### Verification recipe (Windows hosts; administrative PowerShell)
 
@@ -722,7 +741,7 @@ Stable IDs below are assigned during documentation to identify historical observ
 | MON-009 | Agent enrollment | Three agents connected | Reported | IDs 001–003; point-in-time state |
 | MON-010 | Windows alert ingestion | WS01 and DC01 alerts in SIEM | Observed | M13 |
 | MON-011 | Native Windows archive events | 4688, 4103, 4104, 1000/1001 received | Reported | Both hosts; archives reset to no |
-| MON-012 | Sysmon event collection | 1, 3, 11, 22 generated and received | Observed locally on DC01 and WS01 (8/8); central receipt reported | Eight original local records; matching manager evidence pending |
+| MON-012 | Sysmon event collection | 1, 3, 11, 22 generated and received | Observed end to end (8/8 selected records) | Eight local and matching manager archive records |
 | MON-013 | Auditd running and central ingestion | Active rules; lost/backlog checked; audit alerts | Observed (service, rules and alert inventory); historical 0/0 reported | 6 December terminal exports; 107 command and 237 permission-check alerts |
 | MON-014 | FIM file creation | Rule 554 | Observed | Two marker paths; archived JSON |
 | MON-015 | FIM file modification | Rule 550 | Observed | Two marker paths; archived JSON |
@@ -745,13 +764,13 @@ Do not sum mixed observations into an unqualified pass percentage; these rows in
 <a name="ref-closure"></a>
 ## 9. Configuration and evidence closure
 
-The 100-image source archive includes 31 December captures. No primary December screenshot showing the exact Sysmon XML, Auditd/FIM test alerts, Rsyslog template, rule 87702 alert or Logrotate output was present. Recovered operator reports are retained as such unless independently supported by original terminal or JSON exports. The rule 87702 alert, Wazuh localfile block, UFW defaults, six FIM alerts, three Nginx alerts and central audit alert inventory are now confirmed by the operator's 6 December exports; no screenshot has been fabricated. The existing November evidence remains untouched. See the [evidence index](../../assets/screenshots/phase-2-monitoring/README.md).
+The 100-image source archive includes 31 December captures. No primary December screenshot showing the exact Sysmon XML, Auditd/FIM test alerts, Rsyslog template, rule 87702 alert or Logrotate output was present. Recovered operator reports are retained as such unless independently supported by original terminal or JSON exports. The rule 87702 alert, Wazuh localfile block, UFW defaults, six FIM alerts, three Nginx alerts, central audit alert inventory and eight matching Sysmon archive records are now confirmed by the operator's 6 December exports; no screenshot has been fabricated. The existing November evidence remains untouched. See the [evidence index](../../assets/screenshots/phase-2-monitoring/README.md).
 
 | Priority | Needed export | Where / scope |
 |---|---|---|
 | Medium | Sanitized raw and normalized firewall message pair | SOC01/FW01; Rsyslog, localfile, native rules and alert JSON already exported |
 | High | Actual group memberships and effective agent settings | SOC01 and agents; six central group files already exported; omit authentication secrets |
-| High | Manager-side Sysmon event evidence; WS01 original XML and installed versions | Both active filter displays and eight original local events recovered; configuration hashes differ; preserve RecordIds and timestamps |
+| Medium | WS01 original XML and installed versions | Both active filter displays and eight matched local/manager records recovered; configuration hashes differ |
 | Medium | HTTP status fields, selected raw audit event and effective local/merged agent settings | WEB01 and Wazuh; FIM/Nginx alert fields and audit alert counts recovered; do not copy sensitive file contents |
 | High | Final generated Suricata address groups, enabled categories, EVE and actual loaded custom rule | FW01; export only relevant sanitized portions |
 | Medium | DMZ-06 and port alias | FW01; UFW numbered rules and defaults confirmed |
