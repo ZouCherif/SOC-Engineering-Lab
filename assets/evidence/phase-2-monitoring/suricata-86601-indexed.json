@@ -1,0 +1,97 @@
+{
+  "_index": "wazuh-alerts-4.x-2026.12.06",
+  "_id": "EbSxTKIBnD2N2wK5q4ck",
+  "_score": null,
+  "_source": {
+    "input": {
+      "type": "log"
+    },
+    "agent": {
+      "name": "soc01",
+      "id": "000"
+    },
+    "manager": {
+      "name": "soc01"
+    },
+    "data": {
+      "ether": {
+        "src_mac": "00:0c:29:31:f3:6a",
+        "dest_mac": "00:0c:29:89:e3:eb",
+        "ether_type": "2048"
+      },
+      "tx_id": "0",
+      "app_proto": "http",
+      "ip_v": "4",
+      "in_iface": "em3",
+      "src_ip": "10.10.10.100",
+      "src_port": "65212",
+      "event_type": "alert",
+      "alert": {
+        "severity": "3",
+        "signature_id": "1000001",
+        "rev": "1",
+        "gid": "1",
+        "signature": "SOC LAB - HTTP Detection Test",
+        "action": "allowed"
+      },
+      "ts_progress": "request_complete",
+      "flow_id": "2174956453870347.000000",
+      "dest_ip": "10.10.20.10",
+      "proto": "TCP",
+      "http": {
+        "hostname": "10.10.20.10",
+        "protocol": "HTTP/1.1",
+        "http_method": "GET",
+        "http_content_type": "text/html",
+        "length": "146",
+        "url": "/soc-test",
+        "http_user_agent": "curl/8.22.0",
+        "status": "404"
+      },
+      "tc_progress": "response_complete",
+      "dest_port": "80",
+      "pkt_src": "wire/pcap",
+      "flow": {
+        "src_ip": "10.10.10.100",
+        "src_port": "65212",
+        "pkts_toserver": "4",
+        "dest_ip": "10.10.20.10",
+        "start": "2026-12-06T19:50:39.244252+0100",
+        "bytes_toclient": "474",
+        "bytes_toserver": "311",
+        "pkts_toclient": "3",
+        "dest_port": "80"
+      },
+      "timestamp": "2026-12-06T19:50:39.282460+0100",
+      "direction": "to_server"
+    },
+    "rule": {
+      "firedtimes": 1,
+      "mail": false,
+      "level": 3,
+      "description": "Suricata: Alert - SOC LAB - HTTP Detection Test",
+      "groups": [
+        "ids",
+        "suricata"
+      ],
+      "id": "86601"
+    },
+    "location": "/var/log/suricata/eve.json",
+    "decoder": {
+      "name": "json"
+    },
+    "id": "1796583040.17539984",
+    "timestamp": "2026-12-06T19:50:40.430+0100"
+  },
+  "fields": {
+    "timestamp": [
+      "2026-12-06T18:50:40.430Z"
+    ],
+    "data.timestamp": [
+      "2026-12-06T18:50:39.282Z"
+    ]
+  },
+  "sort": [
+    1796583040430
+  ]
+}

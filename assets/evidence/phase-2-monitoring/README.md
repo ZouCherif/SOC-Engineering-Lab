@@ -14,4 +14,9 @@
 
 - [Sysmon manager archive evidence](sysmon-manager-events.json): selected original fields from eight records in `ossec-archive-05.json.gz`, recovered on 6 December. Matches the local records from both Windows hosts. Omitted unrelated fields; not a full raw archive or alert export.
 
+- [Suricata EVE alert records](suricata-eve-alerts.json): two original received EVE records exported from SOC01 on 6 December, before and after the two log rotations. Reformatted as an array; field values preserved.
+- [Suricata indexed alert](suricata-86601-indexed.json): original dashboard JSON document for the first native 86601 alert; field values preserved.
+- [Suricata manager alerts](suricata-86601-manager-alerts.json): selected manager alert fields for both tests, exactly the fields returned by the final jq query; not a full alert export.
+- [Suricata terminal validation](suricata-validation.md): selected original terminal excerpts and summarized observations for connectivity, JSON splitting, rotation, restored policy, regression and cleanup. Not a complete transcript.
+
 See the [validation register](../../../docs/reference/security-monitoring.md#ref-tests).

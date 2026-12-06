@@ -1,0 +1,32 @@
+[
+  {
+    "timestamp": "2026-12-06T19:50:40.430+0100",
+    "rule": {
+      "level": 3,
+      "description": "Suricata: Alert - SOC LAB - HTTP Detection Test",
+      "id": "86601",
+      "firedtimes": 1,
+      "mail": false,
+      "groups": [
+        "ids",
+        "suricata"
+      ]
+    },
+    "location": "/var/log/suricata/eve.json"
+  },
+  {
+    "timestamp": "2026-12-06T20:07:25.983+0100",
+    "rule": {
+      "level": 3,
+      "description": "Suricata: Alert - SOC LAB - HTTP Detection Test",
+      "id": "86601",
+      "firedtimes": 1,
+      "mail": false,
+      "groups": [
+        "ids",
+        "suricata"
+      ]
+    },
+    "location": "/var/log/suricata/eve.json"
+  }
+]

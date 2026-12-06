@@ -1,6 +1,6 @@
 # Phase 2 — Monitoring screenshot evidence
 
-Selected original screenshots from 4–6 December 2026 supporting the endpoint and firewall monitoring milestone. IDs retain their original chronological numbering. Intermediate and superseded screenshots are not part of this walkthrough. Terminal and JSON proof of the actual monitoring tests is available in the [terminal evidence index](../../evidence/phase-2-monitoring/README.md).
+Selected original screenshots from 4–6 December 2026 supporting the endpoint, firewall and network IDS monitoring milestone. IDs retain their original chronological numbering. Intermediate and superseded screenshots are not part of this walkthrough. Terminal and JSON proof of the actual monitoring tests is available in the [terminal evidence index](../../evidence/phase-2-monitoring/README.md).
 
 **Security:** M06 masks the installer password permanently; rotate the credential if still active. M04 masks local system identifiers. Never publish the unredacted originals.
 
@@ -18,3 +18,5 @@ Selected original screenshots from 4–6 December 2026 supporting the endpoint a
 | M34a | [M34a-fim-web-content.png](M34a-fim-web-content.png) | image(20261206-162808).png | Three WEB01 web content lifecycle alerts. | Original |
 | M34b | [M34b-fim-nginx-config.png](M34b-fim-nginx-config.png) | image(20261206-162821).png | Three WEB01 Nginx configuration lifecycle alerts; unrelated Windows events also visible. | Original |
 | M35 | [M35-pfsense-correlated-alert.png](M35-pfsense-correlated-alert.png) | image(20261206-163106).png | Indexed rule 87702, level 10, matching historical timestamp. | Original |
+| M36 | [M36-suricata-http-alert.png](M36-suricata-http-alert.png) | image(20261206-175937).png | Initial DMZ IDS HTTP marker alert, SID 1000001. | Original |
+| M37 | [M37-suricata-wazuh-alert.png](M37-suricata-wazuh-alert.png) | image(20261206-185241).png | Indexed native Wazuh alert 86601, custom Suricata SID 1000001. | Original |

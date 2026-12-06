@@ -4,7 +4,7 @@
 
 **Goal:** Centralize security events from the corporate network so that activity on Windows, Linux and the firewall can be investigated from one place without weakening network segmentation.
 
-**Milestone:** Endpoint and firewall monitoring implemented and tested on 4–6 December 2026. Network intrusion detection is the next milestone; Phase 2 is still in progress.
+**Milestone:** Endpoint, firewall and DMZ network IDS monitoring implemented and tested on 4–6 December 2026. Phase 2 closure checks remain.
 
 ## Contents
 
@@ -15,13 +15,14 @@
 5. [Collect Linux and web server telemetry](#5-collect-linux-and-web-server-telemetry)
 6. [Integrate firewall logs](#6-integrate-firewall-logs)
 7. [Validate firewall detection and log rotation](#7-validate-firewall-detection-and-log-rotation)
-8. [Results and next milestone](#8-results-and-next-milestone)
+8. [Integrate Suricata network intrusion detection](#8-integrate-suricata-network-intrusion-detection)
+9. [Results and next milestone](#9-results-and-next-milestone)
 
 ## 1. Monitoring architecture
 
 In the previous chapters, I built a segmented network and configured security policies on Windows. The next step was to centralize the events produced by these systems and make them useful for security operations.
 
-I deployed SOC01 in the dedicated SOC network and selected Wazuh as the Security Information and Event Management (SIEM) platform. I use agents on the three endpoints to collect local events and a separate Syslog path for firewall logs.
+I deployed SOC01 in the dedicated SOC network and selected Wazuh as the Security Information and Event Management (SIEM) platform. I use agents on the three endpoints to collect local events and separate collection paths for firewall logs and network IDS events.
 
 ```mermaid
 flowchart LR
@@ -29,6 +30,7 @@ flowchart LR
     D["DC01 — Domain controller<br/>Windows events and Sysmon"] -->|TCP 1514| M
     L["WEB01 — Linux server<br/>Auditd, FIM, Nginx"] -->|TCP 1514| M
     F["FW01 — pfSense<br/>Firewall logs"] -->|UDP 514| R
+    N["FW01 — Suricata DMZ IDS<br/>EVE JSON + Syslog-ng"] -->|TCP 5514| R
     subgraph S["SOC01 — Central monitoring"]
         R["Rsyslog"] --> M["Wazuh manager"]
         M -->|Filebeat| I["Wazuh indexer"]
@@ -58,7 +60,7 @@ I verified that the dashboard was accessible from the management host and checke
 
 *Evidence M07 — dashboard accessible before remote agent enrollment.*
 
-I configured UFW, the Ubuntu host firewall, to deny incoming connections by default. Only the management host can access SSH and the dashboard; only the designated endpoints can access the agent ports; and only FW01's SOC address can send firewall logs.
+I configured UFW, the Ubuntu host firewall, to deny incoming connections by default. Only the management host can access SSH and the dashboard; only the designated endpoints can access the agent ports; and only FW01's SOC address can send firewall and network IDS events on their respective collector ports.
 
 This is important because the management host and SOC01 share a virtual network. Their direct traffic does not pass through pfSense. UFW provides a second layer of access control at SOC01 itself.
 
@@ -229,7 +231,75 @@ This is a native Wazuh rule, not a custom detection I authored. Multiple blocked
 
 To prevent the normalized firewall log from growing indefinitely, I configured Logrotate with daily rotation, an additional size trigger and seven retained rotations. File rotation and permissions were reported verified; continued ingestion after rotation and index retention still require a dedicated check. See the [retention reference](reference/security-monitoring.md#ref-retention).
 
-## 8. Results and next milestone
+## 8. Integrate Suricata network intrusion detection
+
+Firewall logs describe policy decisions but do not inspect application-layer content. I deployed Suricata on FW01's DMZ interface (em3) in IDS mode, using ET Open and a DMZ-specific HOME_NET. I kept blocking disabled so that detection could be tested independently of policy enforcement. The sensor observes traffic on that interface, not every internal connection.
+
+### Validate a controlled HTTP signature
+
+I created a harmless application-layer rule to verify that an HTTP request to WEB01 could be distinguished from ordinary traffic:
+
+```text
+alert http $EXTERNAL_NET any -> $HOME_NET any (msg:"SOC LAB - HTTP Detection Test"; flow:established,to_server; http.uri; content:"/soc-test"; sid:1000001; rev:1;)
+```
+
+The normal inter-zone policy blocks WS01 from reaching WEB01. I temporarily authorized only WS01 → WEB01 TCP 80 on pfSense. The connection still timed out: Nginx was active and responded locally, but WEB01's UFW policy denied incoming HTTP. I added a matching temporary host firewall exception rather than disabling UFW.
+
+| Request from WS01 | HTTP result | Test signature |
+|---|---|---|
+| GET / | 200 | No matching alert observed |
+| GET /soc-test | 404 | SID 1000001 triggered |
+
+![Suricata custom HTTP signature on DMZ](../assets/screenshots/phase-2-monitoring/M36-suricata-http-alert.png)
+
+*Evidence M36 — initial IDS alert, WS01 to WEB01:80. The rule detects the request URI, not the 404 response or malicious behavior.*
+
+### Transport the original EVE JSON
+
+I chose a separate TCP collection channel rather than forwarding alerts through the existing firewall Syslog path. Syslog-ng reads the Suricata EVE file and sends the JSON message body to Rsyslog on SOC01. Rsyslog writes one event per line to a dedicated file; Wazuh reads it as JSON and uses its native Suricata rules.
+
+```mermaid
+flowchart LR
+    subgraph F["FW01 — pfSense"]
+        S["Suricata DMZ IDS"] --> E["eve.json"] --> N["Syslog-ng"]
+    end
+    N -->|TCP 5514| R["SOC01 Rsyslog"]
+    R --> J["eve.json"] --> W["Wazuh manager"]
+    W -->|Filebeat| I["Indexer / dashboard"]
+```
+
+I restricted the collector to the SOC address of FW01 and kept the existing firewall input on UDP 514. TCP improves transport reliability but this connection is not encrypted or authenticated, and loss-free delivery during outages has not been demonstrated.
+
+### Investigation — invalid JSON at the receiver
+
+The initial transfer produced a growing file, but statistics events could not be decoded. I compared the received line lengths and found repeated 8,096-character prefixes followed by 884-character fragments. Raising Rsyslog's maximum message size to 64 KiB resolved the observed splitting: subsequent statistics events were approximately 8,981 characters on one line and parsed successfully with jq.
+
+I isolated the old mixed file rather than sending corrupted records to Wazuh. This separates a successful network connection from successful telemetry ingestion: both must be tested. The last 100 lines in the final regression sample were valid JSON.
+
+### Validate the SIEM and rotation
+
+| Field | Observation |
+|---|---|
+| Source / destination | 10.10.10.100 → 10.10.20.10:80 |
+| Suricata signature | 1000001, severity 3, allowed |
+| HTTP | GET /soc-test, 404 |
+| Wazuh decoder / rule | json / 86601, level 3 |
+| First EVE / manager timestamp (CET) | 19:50:39.282460 / 19:50:40.430 |
+| Post-rotation EVE / manager timestamp (CET) | 20:07:24.918350 / 20:07:25.983 |
+
+![Indexed Suricata alert in Wazuh](../assets/screenshots/phase-2-monitoring/M37-suricata-wazuh-alert.png)
+
+*Evidence M37 — the first native Wazuh Suricata alert is indexed in Threat Hunting. The [indexed document](../assets/evidence/phase-2-monitoring/suricata-86601-indexed.json), [received EVE records](../assets/evidence/phase-2-monitoring/suricata-eve-alerts.json) and [manager alert excerpts](../assets/evidence/phase-2-monitoring/suricata-86601-manager-alerts.json) preserve the observed fields.*
+
+The observed EVE-to-manager timestamp differences are 1.148 and 1.065 seconds, respectively; these are two samples, not a latency benchmark. The second alert was verified at the manager, not independently in the index.
+
+I configured rotation on SOC01 and enabled Suricata log management on FW01. I observed a successful rename and reopen on SOC01, followed by a scheduled source rotation on FW01 (new inode). Statistics continued arriving without manually restarting Syslog-ng. A fresh HTTP marker generated the second Wazuh alert after both rotations.
+
+I removed the temporary pfSense rule, verified the WS01 timeout and matching firewall block on em2, then removed the temporary WEB01 UFW exception. All five SOC01 services and all three endpoint agents remained active. The firewall collector continued receiving logs and the last 100 EVE lines were valid.
+
+The [technical reference](reference/security-monitoring.md#ref-suricata) contains the deployed transport and rotation settings, and the [terminal evidence](../assets/evidence/phase-2-monitoring/suricata-validation.md) records the troubleshooting, rotation and rollback observations.
+
+## 9. Results and next milestone
 
 | Test | Result |
 |---|---|
@@ -242,10 +312,12 @@ To prevent the normalized firewall log from growing indefinitely, I configured L
 | File integrity | 6/6 expected alerts across two monitored directories |
 | Nginx | Access and error alerts received |
 | Firewall logging | Normalization and native repeated-block alert confirmed |
-| Log rotation | Configuration confirmed; rotation reported |
+| Firewall log rotation | Configuration confirmed; fresh normalized logs observed |
+| Suricata IDS and SIEM | Custom signature, native 86601 alert indexed; manager detection repeated after both rotations |
+| EVE and segmentation | 100/100 sampled lines valid; temporary rules removed and denial confirmed |
 
 The [validation register](reference/security-monitoring.md#ref-tests) distinguishes observed evidence from reported results and unfinished checks. This milestone provides an operational foundation for security monitoring; it is not comprehensive detection coverage or a production-ready SOC.
 
-Next I will complete and validate network intrusion detection before documenting that implementation. The remaining retention, recovery and broader regression checks are tracked in the [roadmap](../ROADMAP.md).
+Next I will finish the remaining Phase 2 closure checks before broader detection engineering. Firewall-specific post-rotation alert verification, Wazuh index retention, comprehensive telemetry regression and recovery remain tracked in the [roadmap](../ROADMAP.md).
 
 [← 02 — Active Directory](02-active-directory.md) | [Technical reference](reference/security-monitoring.md) | [Screenshot evidence](../assets/screenshots/phase-2-monitoring/README.md) | [Terminal evidence](../assets/evidence/phase-2-monitoring/README.md)

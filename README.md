@@ -15,7 +15,7 @@ I am building a virtual enterprise network to understand how security controls, 
 |---|---|---|
 | [01 — Network infrastructure](docs/01-network-infrastructure.md) | Segmented network, pfSense firewall, Linux server and Windows workstation | Operational baseline |
 | [02 — Active Directory and Windows security](docs/02-active-directory.md) | Corporate identities, domain join, delegated administration, security policies and event logging | Operational baseline |
-| [03 — Security monitoring](docs/03-security-monitoring.md) | Wazuh, Windows and Linux telemetry, firewall log integration | In progress — documented checkpoint |
+| [03 — Security monitoring](docs/03-security-monitoring.md) | Wazuh, endpoint telemetry, firewall logs and Suricata NIDS | In progress — documented checkpoint |
 | 04 — Detection engineering | Custom rules, controlled simulations and detection validation | Planned |
 | 05 — Security operations | Threat hunting, investigations and response playbooks | Planned |
 | 06 — Detection as code | Python validation framework, regression tests and CI/CD | Planned |
@@ -31,7 +31,7 @@ The lab runs on a Windows host using VMware Workstation Pro. Four separate virtu
 
 | System | Purpose | Status |
 |---|---|---|
-| FW01 | Firewall, routing, DNS and NTP | Deployed |
+| FW01 | Firewall, routing, DNS, NTP and Suricata IDS | Deployed |
 | WEB01 | Ubuntu server in the DMZ, Nginx, Auditd and Wazuh agent | Deployed |
 | WS01 | Windows 11 corporate workstation, Sysmon and Wazuh agent | Deployed |
 | DC01 | Windows Server 2025 domain controller, Sysmon and Wazuh agent | Deployed |
@@ -50,6 +50,7 @@ The lab runs on a Windows host using VMware Workstation Pro. Four separate virtu
 | **Windows telemetry validated within selected scope** | Dashboard alerts from WS01/DC01 and 8/8 matched Sysmon records in the manager archive |
 | **Linux telemetry validated within selected scope** | Six FIM lifecycle alerts across two directories, three Nginx alerts and central Auditd alert ingestion |
 | **Firewall-to-SIEM detection validated** | Repeated blocked traffic correlated using a native Wazuh rule |
+| **Network IDS integrated with the SIEM** | Custom Suricata HTTP signature, native Wazuh alert indexed, successful repeat after both log rotations |
 
 For example, I diagnosed an incorrect local administrator group configuration, traced it to a missing target identifier in the Group Policy configuration, corrected it and verified both administrator and standard-user access. See the [investigation](docs/02-active-directory.md#6-delegate-workstation-administration). During monitoring integration, I also separated Syslog transport from decoding by introducing Rsyslog normalization after direct Wazuh decoding failed; see [firewall integration](docs/03-security-monitoring.md#6-integrate-firewall-logs).
 
@@ -58,12 +59,12 @@ For example, I diagnosed an incorrect local administrator group configuration, t
 - Network design: virtual networks, stateful filtering, NAT, DNS and time synchronization.
 - Identity and access management: Active Directory, security groups, Kerberos authentication and least privilege.
 - Windows security: centralized configuration, account lockout, endpoint protection, targeted audit rules and Sysmon telemetry.
-- Security monitoring: Wazuh, restricted agent access, Windows and Linux telemetry, file integrity monitoring and firewall log normalization.
+- Security monitoring: Wazuh, restricted agent access, Windows and Linux telemetry, file integrity monitoring, firewall log normalization, Suricata IDS and JSON telemetry transport.
 - Security operations: controlled tests, firewall and Windows event analysis, cross-host correlation and troubleshooting.
 
 ## Scope and next milestone
 
-Endpoint and firewall monitoring are operational within the documented test scope. The next milestone is network intrusion detection (Suricata), followed by final monitoring validation. Broader network regression, retention and recovery checks remain in the [roadmap](ROADMAP.md).
+Endpoint, firewall and network IDS monitoring are operational within the documented test scope. Suricata's alert reached the SIEM and the detection was repeated after rotation on both collectors. Phase 2 closure still requires broader telemetry regression, Wazuh index retention and selected configuration checks. Recovery and other infrastructure checks remain in the [roadmap](ROADMAP.md).
 
 No comprehensive attack detection coverage, automated response or CI/CD pipeline is claimed. All tests are performed on authorized lab assets. This is a segmented environment, not an air gap or a production security certification.
 

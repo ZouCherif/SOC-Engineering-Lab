@@ -2,7 +2,7 @@
 
 [Home](../../README.md) · [Monitoring walkthrough](../03-security-monitoring.md) · [Network reference](network.md) · [Windows reference](windows.md) · [Evidence index](../../assets/screenshots/phase-2-monitoring/README.md)
 
-**Checkpoint:** 6 December 2026 — endpoint and firewall monitoring. This reference contains deployed settings, selected evidence and read-only verification commands. Values marked reported were recorded during implementation but are not independently confirmed by the available exports. The reference is not a full system backup.
+**Checkpoint:** 6 December 2026 — endpoint, firewall and DMZ network IDS monitoring. This reference contains deployed settings, selected evidence and read-only verification commands. Values marked reported were recorded during implementation but are not independently confirmed by the available exports. The reference is not a full system backup.
 
 ## Reference index
 
@@ -11,6 +11,7 @@
 - [Windows telemetry and Sysmon](#ref-windows)
 - [Linux, Auditd, FIM and web logs](#ref-linux)
 - [pfSense Syslog normalization and detection](#ref-firewall-logs)
+- [Suricata DMZ IDS and EVE transport](#ref-suricata)
 - [Log retention](#ref-retention)
 - [Validation register](#ref-tests)
 - [Configuration and evidence closure](#ref-closure)
@@ -86,8 +87,9 @@ Recovered inbound policy (UFW):
 | 10.10.10.10 | 1514/tcp, 1515/tcp | DC01 agent/enrollment |
 | 10.10.20.10 | 1514/tcp, 1515/tcp | WEB01 agent/enrollment |
 | 10.10.30.1 | 514/udp | pfSense logs |
+| 10.10.30.1 | 5514/tcp | Suricata EVE JSON |
 
-The operator's 6 December `ufw status numbered` output confirms UFW active and exactly the six allow entries above (1514:1515/tcp for each endpoint). The 6 December `ufw status verbose` export confirms default deny incoming, allow outgoing, disabled routed policy, logging on (low), and new profiles skipped. Port 1514 is the communication channel; 1515 is the enrollment channel. Do not open indexer/API or management ports broadly for enrollment. Same-segment connections from the host bypass the routed firewall. Check IPv6 policy separately.
+The operator's 6 December `ufw status numbered` output confirms UFW active and the six original allow entries above (before Suricata) (1514:1515/tcp for each endpoint). The 6 December `ufw status verbose` export confirms default deny incoming, allow outgoing, disabled routed policy, logging on (low), and new profiles skipped. The later Suricata setup added the seventh allow entry using `ufw allow from 10.10.30.1 to 10.10.30.10 port 5514 proto tcp`; the command returned Rule added and the TCP listener was observed. Port 1514 is the communication channel; 1515 is the enrollment channel. Do not open indexer/API or management ports broadly for enrollment. Same-segment connections from the host bypass the routed firewall. Check IPv6 policy separately.
 
 ### Agent inventory and grouping
 
@@ -520,8 +522,181 @@ sudo grep -R -nE 'id="8770[012]"' /var/ossec/ruleset/rules /var/ossec/etc/rules
 
 Inspect one sanitized recent `filter.log` line and use `/var/ossec/bin/wazuh-logtest` interactively to verify decoder and rule matching. An offline rule test does not prove live ingestion, so compare a fresh controlled denial with the normalized file and the actual alert. Do not disclose raw unrelated events, passwords or tokens. Inspect configured remote log settings on FW01; no configuration export of the full firewall should be published without sanitization.
 
+<a name="ref-suricata"></a>
+## 6. Suricata DMZ IDS and EVE transport
+
+### Sensor configuration (6 December 2026)
+
+| Setting | Implementation record |
+|---|---|
+| Package / engine | pfSense Suricata 7.0.10 / Suricata 8.0.7 RELEASE |
+| Interface | DMZ, em3, description DMZ — NIDS |
+| Mode | IDS; Block Offenders off |
+| HOME_NET | HOME_NET_DMZ, custom 10.10.20.0/24; automatic address selections disabled |
+| EXTERNAL_NET | Default; expected !$HOME_NET; generated variable not exported |
+| Rules | ET Open, updates every 12h; native protocol/anomaly categories; flowbit resolution enabled |
+| Capture | AutoFP, promiscuous mode, snaplen 1518; remaining performance settings as configured in UI |
+| EVE output | FILE; alerts, HTTP/TLS extended metadata, DNS, HTTP2, QUICv1, flow, SSH, tracked files, statistics and anomalies selected |
+| Payload / packet dump | Disabled; no packet capture or file-store enabled |
+| EVE path | /var/log/suricata/suricata_em361772/eve.json (observed) |
+
+The full generated YAML, precise active rule count, and complete effective configuration are not exported. The path is specific to this interface instance; confirm it again following reconfiguration or reinstall. EVE records contain network metadata, including IP and MAC addresses; access should remain restricted.
+
+Custom rule (SID 1000001, rev 1):
+
+```text
+alert http $EXTERNAL_NET any -> $HOME_NET any (msg:"SOC LAB - HTTP Detection Test"; flow:established,to_server; http.uri; content:"/soc-test"; sid:1000001; rev:1;)
+```
+
+This tests a marker substring in HTTP URI on an established client-to-server flow. It is not a malicious-traffic signature or a test of encrypted HTTPS visibility. IDS observes the DMZ interface; traffic denied before reaching it, intra-zone traffic, and other interfaces are outside this test. Selected categories in the implementation record:
+
+- Native: app-layer-events, decoder-events, dns-events, files, http-events, http2-events, quic-events, ssh-events, stream-events, tls-events, websocket-events.
+- ET Open: attack_response, botcc.portgrouped, botcc, coinminer, compromised, current_events, dns, dos, drop, dshield, dyn_dns, exploit, exploit_kit, hunting, info, ja3, malware, phishing, remote_access, scan, shellcode, sql, ta_abused_services, threatview_CS_c2, tor, user_agents, web_client, web_server, web_specific_apps, worm.
+
+### Syslog-ng forwarding on FW01
+
+Package 1.16.5, dependency syslog-ng 4.11.0_2. General UI settings used SOC interface, enabled service, UDP 5140 default listener, /var/syslog-ng/default.log, daily archives, gzip, seven archives, SCL unchecked. UDP 5140 is the package's unrelated default receiver; no firewall opening was added for it. Do not confuse that listener with outgoing TCP 5514. These settings and objects are implementation instructions followed by a successful syntax/startup and transport test, not a byte-for-byte export of the generated Syslog-ng configuration.
+
+Advanced objects:
+
+```conf
+source s_suricata {
+    file(
+        "/var/log/suricata/suricata_em361772/eve.json"
+        follow-freq(1)
+        flags(no-parse)
+    );
+};
+
+destination d_soc01_suricata {
+    network(
+        "10.10.30.10"
+        transport("tcp")
+        port(5514)
+        localip("10.10.30.1")
+        template("${MESSAGE}\n")
+    );
+};
+
+log {
+    source(s_suricata);
+    destination(d_soc01_suricata);
+    flags(flow-control);
+};
+```
+
+The log object was named l_suricata in the UI. The template sends the original message body and newline framing. Flow control is enabled; persistent disk buffering, TLS and outage/restart recovery were not validated. Source-IP restrictions are not cryptographic authentication.
+
+### SOC01 Rsyslog receiver — exported configuration
+
+File: /etc/rsyslog.d/40-suricata.conf:
+
+```conf
+# SOC Engineering Lab - Suricata EVE collection
+
+module(load="imtcp")
+
+template(name="SuricataRawJSON" type="string"
+    string="%rawmsg%\n"
+)
+
+ruleset(name="SuricataRemote") {
+    if $fromhost-ip == "10.10.30.1" then {
+        action(
+            type="omfile"
+            file="/var/log/suricata/eve.json"
+            template="SuricataRawJSON"
+            fileOwner="syslog"
+            fileGroup="adm"
+            fileCreateMode="0640"
+        )
+    }
+    stop
+}
+
+input(
+    type="imtcp"
+    address="10.10.30.10"
+    port="5514"
+    ruleset="SuricataRemote"
+)
+```
+
+The directory /var/log/suricata was created with mode 0750 and syslog:adm ownership. On the first test, the receiver split statistics messages into 8,096 and 884 character lines; 946 of the latest 1,000 lines failed independent JSON parsing. The following global directive was added before module loading in /etc/rsyslog.conf (confirmed by operator export):
+
+```conf
+global(maxMessageSize="64k")
+```
+
+After syntax validation and restart, 8,981-character stats lines parsed as JSON. This fixes the observed messages, not all possible payload lengths. The old mixed file was renamed to eve-before-fix.json; HUP caused Rsyslog to reopen the active file. The old file was eventually compressed to 217 KiB and is not included in the automatic rotation stanza.
+
+### Wazuh manager collection
+
+The following localfile was added to /var/ossec/etc/ossec.conf, within ossec_config, after the pfSense input; a pre-change backup was created locally. The collector syntax check produced no errors and the manager logged that it was analyzing the new file at 19:48:18.
+
+```xml
+<localfile>
+  <log_format>json</log_format>
+  <location>/var/log/suricata/eve.json</location>
+</localfile>
+```
+
+Native Wazuh rule 86601, level 3, groups ids/suricata, decoder json, was observed; no custom Wazuh rule or decoder was needed. Agent 000 identifies the local collector, not the original network endpoint. The original source and destination are in data.src_ip and data.dest_ip.
+
+### Rotation and test results
+
+On FW01, automatic log management was enabled with EVE limit 10 MB and retention 7 days; global directory size limit and remove-on-uninstall disabled. Other configured limits from the implementation: alert/block 500 KB and 14 days; http 1 MB and 7 days; sid_changes 250 KB and 14 days; stats 500 KB and 7 days; tls 500 KB and 14 days. The cron check runs every five minutes, not continuously. At 20:05 an EVE file of 15 MiB was archived and the active inode changed from 241703 to 241744; the 10 MB threshold is not a hard cap. No manual service restart was used during this rotation. SOC01 received stats spanning the boundary. Full retention expiry and loss-free delivery have not been tested.
+
+SOC01 /etc/logrotate.d/suricata (configured stanza; forced rotation verified):
+
+```conf
+/var/log/suricata/eve.json {
+    daily
+    maxsize 100M
+    rotate 7
+    missingok
+    notifempty
+    compress
+    delaycompress
+    create 0640 syslog adm
+    postrotate
+        systemctl kill -s HUP --kill-who=main rsyslog.service
+    endscript
+}
+```
+
+At 19:56 the archive eve.json.1 (539 KiB) and new active file were observed, with valid new stats and active logrotate.timer. The later HTTP marker at 20:07 generated another manager alert after both rotations.
+
+| Test | Result |
+|---|---|
+| Initial local HTTP | WEB01: 200; WS01 timed out until scoped UFW exception added |
+| Routed ordinary request | HTTP 200; no matching custom alert observed in test sequence |
+| Routed marker request | HTTP 404; SID 1000001 and native Wazuh rule 86601 observed |
+| Indexing | First alert indexed, M37 and original indexed JSON |
+| Post-rotation marker | New EVE at 20:07:24.918350, manager alert 20:07:25.983; index not independently rechecked |
+| Segmentation restoration | WS01 timed out with WEB01 UFW exception still in place; em2 block logged at 20:11:39, tracker 1795620933; UFW exception then deleted |
+| Point-in-time regression | 5/5 services active, 3/3 agents active, firewall logs fresh, 100/100 sampled EVE lines valid |
+
+The normal policy was restored; do not retain the temporary WS01 → WEB01 TCP 80 pass on USERS or WEB01 UFW. A repeat positive test requires a fresh, authorized and time-limited exception in both places, removed immediately after testing. No requirement to reopen HTTP permanently.
+
+Evidence: [EVE records](../../assets/evidence/phase-2-monitoring/suricata-eve-alerts.json), [indexed alert](../../assets/evidence/phase-2-monitoring/suricata-86601-indexed.json), [manager alert excerpts](../../assets/evidence/phase-2-monitoring/suricata-86601-manager-alerts.json), [terminal evidence](../../assets/evidence/phase-2-monitoring/suricata-validation.md), M36 and M37.
+
+Read-only checks on SOC01:
+
+```bash
+sudo rsyslogd -N1
+sudo ss -lntup | grep -E ':514\b|:5514\b'
+sudo tail -n 100 /var/log/suricata/eve.json |
+  jq -Rrc 'try (fromjson | .event_type) catch "INVALID_JSON"' |
+  sort | uniq -c
+sudo jq -c 'select(.data.alert.signature_id == "1000001") | {timestamp,rule,location}' /var/ossec/logs/alerts/alerts.json | tail -n 2
+systemctl is-active logrotate.timer
+```
+
+On FW01, confirm the EVE path, inode, Syslog-ng syntax and process, and Suricata status using read-only UI/shell checks. Keep configuration exports sanitized. Do not force additional log rotation or generate test traffic solely for a screenshot.
+
 <a name="ref-retention"></a>
-## 6. Log retention and rotation
+## 7. Log retention and rotation
 
 The normalized pfSense file is rotated by Logrotate. The recovered result records `filter.log.1`, a recreated active file with mode `0640` and ownership `syslog:adm`, and an active `logrotate.timer`.
 
@@ -543,12 +718,15 @@ The 6 December export confirms the complete deployed `/etc/logrotate.d/pfsense` 
 }
 ```
 
-This keeps seven rotations (not necessarily seven days), allows size-triggered rotation when Logrotate is invoked, delays compression of the newest rotated file and signals Rsyslog to reopen logs. The 20M threshold is not a continuous hard cap. A successful rename/recreate alone does not demonstrate that Rsyslog reopens its file or that Wazuh resumes reading. The next verification should compare a controlled log event before and after a normal rotation; avoid forcing a second rotation just to obtain a screenshot.
+This keeps seven rotations (not necessarily seven days), allows size-triggered rotation when Logrotate is invoked, delays compression of the newest rotated file and signals Rsyslog to reopen logs. The 20M threshold is not a continuous hard cap. A successful rename/recreate alone does not demonstrate that Rsyslog reopens its file or that Wazuh resumes reading. Fresh normalized firewall logs were observed after the reported historical rotation, including the 20:11:39 restored segmentation denial. A dedicated before/after firewall-rule alert test remains pending; avoid forcing a second rotation just to obtain a screenshot.
 
 | Storage class | State at checkpoint |
 |---|---|
 | Auditd local logs | 8 MiB/file, 5 files reported; rotation action needs confirmation |
 | pfSense normalized logs | Rotation reported; daily, maxsize 20M, seven rotations and delayed compression confirmed by export |
+| Suricata source EVE | 10 MB rotation trigger, 7-day retention configured; scheduled rotation and continuity observed |
+| Suricata received EVE | Daily, maxsize 100M, seven rotations; forced rotation and subsequent manager alert observed |
+| Suricata historical pre-fix gzip | 217 KiB, outside rotation policy; review/remove when no longer needed |
 | Wazuh JSON archives | Temporarily enabled for validation, then disabled (`logall_json=no`) |
 | Wazuh alerts/indexer | Retention and storage lifecycle not yet validated |
 
@@ -564,9 +742,9 @@ sudo logrotate --debug /etc/logrotate.conf
 Debug mode previews the configuration without rotating logs. Capture only the applicable stanza, not the entire machine's logs or backup files. Verify Wazuh's index lifecycle separately rather than treating OS rotation as index retention.
 
 <a name="ref-tests"></a>
-## 7. Validation register
+## 8. Validation register
 
-Stable IDs below are assigned during documentation to identify historical observations and pending tests; they were not necessarily used during execution. **Observed** means screenshot or original terminal/JSON evidence; **Reported** means implementation observations without corresponding primary evidence in the package; **Pending** means no result is claimed. IDs MON-024–026 are reserved for the next milestone.
+Stable IDs below are assigned during documentation to identify historical observations and pending tests; they were not necessarily used during execution. **Observed** means screenshot or original terminal/JSON evidence; **Reported** means implementation observations without corresponding primary evidence in the package; **Pending** means no result is claimed. IDs MON-024–026 and MON-029–032 record the Suricata implementation and validation.
 
 | ID | Test | Expected | Result | Evidence |
 |---|---|---|---|---|
@@ -593,13 +771,20 @@ Stable IDs below are assigned during documentation to identify historical observ
 | MON-021 | Normalized firewall ingestion | Native decoder processes normalized event | Observed | Exact configuration and indexed normalized message |
 | MON-022 | Repeated WEB01 → SOC01:443 deny | Rule 87702 alert | Observed | M35, [decoded alert](../../assets/evidence/phase-2-monitoring/pfsense-87702.json) and [normalized messages](../../assets/evidence/phase-2-monitoring/pfsense-87702-indexed-messages.json) |
 | MON-023 | Logrotate | Rotated file, correct permissions | Reported | filter.log.1, 0640 syslog:adm |
-| MON-027 | Post-rotation ingestion / retention | Continued ingestion and verified policies | Pending | Stanza exported; live continuity and index retention pending |
-| MON-028 | Comprehensive telemetry regression | All required sources, positive/negative tests | Pending | Scope to define before Phase 2 exit |
+| MON-024 | DMZ IDS signature | Ordinary URI no matching SID; marker triggers SID 1000001 | Observed within test sequence | M36; HTTP 200/404; EVE |
+| MON-025 | EVE transport and SIEM | Valid JSON, native 86601 alert indexed | Observed | Transport fragmentation corrected; M37, indexed JSON |
+| MON-026 | EVE rotation both collectors | Continued collection and new manager alert | Observed | Source inode change, receiver archive/reopen, second EVE and manager alert |
+| MON-027 | Firewall-specific post-rotation detection / retention | Fresh native detection and verified index lifecycle | Pending | Fresh normalized firewall logs observed; dedicated detection and index retention pending |
+| MON-028 | Comprehensive telemetry regression | All required sources, positive/negative tests | Pending | Basic health and continuity checked; broader scope to define before Phase 2 exit |
+| MON-029 | Restore segmentation | WS01 → WEB01 HTTP denied; temporary host exception removed | Observed | Timeout, em2 tracker 1795620933, UFW deletion |
+| MON-030 | EVE integrity | New sampled lines parse | Observed | 100/100 valid; not loss audit |
+| MON-031 | Service and endpoint health | Five services and three agents active | Observed | Terminal evidence, fresh firewall logs |
+| MON-032 | Mixed historical EVE cleanup | Isolated archive compressed | Observed | 217 KiB gzip, outside rotation |
 
 Do not sum mixed observations into an unqualified pass percentage; these rows include repeated stages, an initial failed design, and outstanding work.
 
 <a name="ref-closure"></a>
-## 8. Remaining checks and evidence
+## 9. Remaining checks and evidence
 
 The implementation is supported by original screenshots and selected terminal/JSON exports. See the [screenshot index](../../assets/screenshots/phase-2-monitoring/README.md) and [terminal evidence](../../assets/evidence/phase-2-monitoring/README.md).
 
@@ -608,9 +793,10 @@ The implementation is supported by original screenshots and selected terminal/JS
 | Port alias numeric contents and full group assignment | Improve exact reproducibility; M32/M33 confirm the active agents and firewall rule |
 | Exact WS01 XML and effective endpoint settings | Improve reproducibility; displayed Sysmon filters match DC01 but hashes differ |
 | HTTP status fields, selected Auditd raw event and original pre-normalization Syslog message | Optional supporting detail; the normalized message and alert are now available |
-| Post-rotation ingestion and Wazuh retention | Confirm continuity and storage lifecycle |
+| Firewall-specific post-rotation alert and Wazuh retention | Fresh firewall detection and index storage lifecycle; Suricata post-rotation manager detection confirmed |
+| Suricata effective configuration and resilience | Generated config export optional; validate larger events, TLS/outage/restart recovery and full loss accounting if required |
 | Broader regression, IPv6 and recovery | Tracked in the [roadmap](../../ROADMAP.md) |
 
-Keep dates and evidence scope when adding new validation. The next engineering milestone is tracked in the roadmap, not documented as a completed implementation here.
+Keep dates and evidence scope when adding new validation. Suricata's selected DMZ IDS scope is validated; remaining Phase 2 closure and later detection engineering are tracked in the roadmap.
 
 [← Monitoring walkthrough](../03-security-monitoring.md) · [Roadmap](../../ROADMAP.md)

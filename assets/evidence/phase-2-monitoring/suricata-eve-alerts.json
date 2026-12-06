@@ -1,0 +1,108 @@
+[
+  {
+    "timestamp": "2026-12-06T19:50:39.282460+0100",
+    "flow_id": 2174956453870347,
+    "in_iface": "em3",
+    "event_type": "alert",
+    "src_ip": "10.10.10.100",
+    "src_port": 65212,
+    "dest_ip": "10.10.20.10",
+    "dest_port": 80,
+    "proto": "TCP",
+    "ip_v": 4,
+    "pkt_src": "wire/pcap",
+    "ether": {
+      "ether_type": 2048,
+      "src_mac": "00:0c:29:31:f3:6a",
+      "dest_mac": "00:0c:29:89:e3:eb"
+    },
+    "tx_id": 0,
+    "alert": {
+      "action": "allowed",
+      "gid": 1,
+      "signature_id": 1000001,
+      "rev": 1,
+      "signature": "SOC LAB - HTTP Detection Test",
+      "category": "",
+      "severity": 3
+    },
+    "ts_progress": "request_complete",
+    "tc_progress": "response_complete",
+    "http": {
+      "hostname": "10.10.20.10",
+      "url": "/soc-test",
+      "http_user_agent": "curl/8.22.0",
+      "http_content_type": "text/html",
+      "http_method": "GET",
+      "protocol": "HTTP/1.1",
+      "status": 404,
+      "length": 146
+    },
+    "app_proto": "http",
+    "direction": "to_server",
+    "flow": {
+      "pkts_toserver": 4,
+      "pkts_toclient": 3,
+      "bytes_toserver": 311,
+      "bytes_toclient": 474,
+      "start": "2026-12-06T19:50:39.244252+0100",
+      "src_ip": "10.10.10.100",
+      "dest_ip": "10.10.20.10",
+      "src_port": 65212,
+      "dest_port": 80
+    }
+  },
+  {
+    "timestamp": "2026-12-06T20:07:24.918350+0100",
+    "flow_id": 1341781855091022,
+    "in_iface": "em3",
+    "event_type": "alert",
+    "src_ip": "10.10.10.100",
+    "src_port": 64496,
+    "dest_ip": "10.10.20.10",
+    "dest_port": 80,
+    "proto": "TCP",
+    "ip_v": 4,
+    "pkt_src": "wire/pcap",
+    "ether": {
+      "ether_type": 2048,
+      "src_mac": "00:0c:29:31:f3:6a",
+      "dest_mac": "00:0c:29:89:e3:eb"
+    },
+    "tx_id": 0,
+    "alert": {
+      "action": "allowed",
+      "gid": 1,
+      "signature_id": 1000001,
+      "rev": 1,
+      "signature": "SOC LAB - HTTP Detection Test",
+      "category": "",
+      "severity": 3
+    },
+    "ts_progress": "request_complete",
+    "tc_progress": "response_complete",
+    "http": {
+      "hostname": "10.10.20.10",
+      "url": "/soc-test",
+      "http_user_agent": "curl/8.22.0",
+      "http_content_type": "text/html",
+      "http_method": "GET",
+      "protocol": "HTTP/1.1",
+      "status": 404,
+      "length": 146
+    },
+    "app_proto": "http",
+    "direction": "to_server",
+    "flow": {
+      "pkts_toserver": 4,
+      "pkts_toclient": 3,
+      "bytes_toserver": 311,
+      "bytes_toclient": 474,
+      "start": "2026-12-06T20:07:24.902231+0100",
+      "src_ip": "10.10.10.100",
+      "dest_ip": "10.10.20.10",
+      "src_port": 64496,
+      "dest_port": 80
+    }
+  }
+]

@@ -6,6 +6,9 @@ Notable changes to the lab are recorded here. Git history contains detailed edit
 
 ### Added
 
+- Suricata DMZ IDS (6 December 2026): ET Open, custom HTTP test signature SID 1000001, EVE JSON forwarding via Syslog-ng TCP 5514 and dedicated Rsyslog input; indexed native Wazuh rule 86601 verified.
+- EVE rotation on FW01 and SOC01; verified automatic collection continuity and a second manager alert after both rotations. Restored temporary HTTP exceptions and validated the firewall denial, five active services, three active agents and a 100-line valid JSON sample.
+
 - Phase 2 checkpoint (4–6 December 2026): SOC01 Ubuntu 24.04.5 LTS, Wazuh all-in-one installation, restricted management and agent enrollment; service and index health reported.
 - Three per-host agent access exceptions, Windows native/Sysmon collection, WEB01 Auditd, FIM and Nginx log monitoring; selected positive and negative telemetry tests recorded.
 - FW01 remote firewall logging via Rsyslog normalization; native repeated-block alert verified and local log rotation configured.
@@ -31,6 +34,8 @@ Notable changes to the lab are recorded here. Git history contains detailed edit
 
 ### Changed
 
+- Increased Rsyslog maximum message size to 64 KiB after identifying split EVE statistics records; isolated and compressed the mixed pre-fix log locally. Added Suricata reference, selected original JSON and screenshots.
+
 - Added dashboard evidence of three active agents, six file integrity alerts and the indexed firewall correlation alert; confirmed DMZ rule ordering and preserved the original normalized firewall messages.
 
 - Added restricted agent access without relaxing the inter-zone policy; separated endpoint collection from firewall Syslog reception.
@@ -48,6 +53,6 @@ Notable changes to the lab are recorded here. Git history contains detailed edit
 
 - Additional USERS/SOC/RED/WAN and IPv6 validation, backup verification and recovery tests remain pending.
 - DFSREvent still reports historical initialization warnings; current SYSVOL state and functional checks pass. Coordinated snapshots are proposed, not confirmed; AD restore is untested.
-- Remaining monitoring checks include effective endpoint configurations, retention, wider regression and network IDS integration. See the roadmap and validation register for scope.
+- Remaining monitoring checks include effective endpoint configurations, index retention, wider regression and firewall-specific post-rotation detection. Suricata is validated on the selected HTTP test; loss-free delivery, TLS transport, wider IDS coverage and restart recovery are not established. See the roadmap and validation register for scope.
 
 See the [roadmap](ROADMAP.md) for remaining work and the [WEB01 report](docs/reference/network.md#ref-web-tests), [WS01 report](docs/reference/network.md#ref-workstation-tests) and [monitoring validation register](docs/reference/security-monitoring.md#ref-tests) for the exact test scope.
