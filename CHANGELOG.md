@@ -33,6 +33,7 @@ Notable changes to the lab are recorded here. Git history contains detailed edit
 
 - Restored the original simple topology layout for the README, with SOC01 marked operational; detailed telemetry flow diagram remains in Chapter 03. Preserved the historical Phase 1 topology.
 - Added the original selected JSON fields for pfSense alert 87702 and confirmed the localfile input and UFW defaults.
+- Documented WEB01's exact persistent Auditd baseline (14 loaded rules), Nginx site and active status of the three monitoring/application services from 6 December terminal exports; central Linux alert evidence remains pending.
 
 - Updated README, roadmap and architecture to distinguish the Phase 1 baseline from the Phase 2 monitoring checkpoint. Kept historical tests and the first two chapters unchanged.
 - Reorganized the documentation into two chronological walkthroughs and two optional technical references, preserving configuration recipes, historical test evidence and all original screenshots.

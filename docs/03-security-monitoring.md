@@ -131,7 +131,7 @@ I extended WEB01 from the Phase 1 Ubuntu host into a monitored application serve
 
 ### System and audit activity
 
-The common Linux policy collects system events from Journald and selected local sources. I enabled Auditd, the Linux auditing daemon, and loaded rules to monitor privileged command execution and changes to sensitive identity, SSH, sudo, system service, audit and scheduled-task configuration. Audit keys such as `audit-wazuh-w` and `audit-wazuh-c` provide useful classification when processing these events.
+The agent's recovered local configuration collects system events from Journald and selected local sources; the exported `linux-common` group adds the Auditd input. I enabled Auditd, the Linux auditing daemon, and loaded rules to monitor privileged command execution and changes to sensitive identity, SSH, sudo, system service, audit and scheduled-task configuration. The persistent baseline (`50-soc-baseline.rules`) contains 14 rules: two for privileged command execution across b64/b32 and 12 b64 rules for writes and attribute changes to sensitive files or directories. I use `audit-wazuh-c` and `audit-wazuh-w` to classify these events. The command rules require effective UID 0 and a set audit login UID; they do not capture every root daemon or every execution. On 6 December, the loaded rules and persistent definitions were both exported, confirming the selected scope.
 
 The recovered Auditd status reported zero lost events and zero backlog at the time of inspection. That is a point-in-time observation; it does not demonstrate that every audit event is delivered under load. The [Linux reference](reference/security-monitoring.md#ref-linux) records the known audit paths and retention settings.
 
@@ -151,7 +151,7 @@ This validates the selected FIM lifecycle, not malicious intent. A legitimate de
 
 ### Application logging with Nginx
 
-I installed Nginx and deployed web content under `/var/www/corp-web`. The agent collects `/var/log/nginx/access.log` and `/var/log/nginx/error.log`. Local requests on WEB01 produced HTTP 200, 403 and 404 responses; Wazuh processed events through the `web-accesslog` and `nginx-errorlog` decoders. The reported alert rules included 31101 for 403/404 access events and 31301 for a 403 error log.
+I installed Nginx and deployed web content under `/var/www/corp-web`. The exported site configuration binds HTTP to `10.10.20.10:80`, disables server version disclosure through `server_tokens` and directory listing through `autoindex`, and writes combined access logs and warning-or-higher error logs. The endpoint remains HTTP-only in the documented configuration. Nginx, Auditd and Wazuh Agent were all confirmed active on 6 December; this is a service check, not an additional end-to-end alert test. The agent collects `/var/log/nginx/access.log` and `/var/log/nginx/error.log`. Local requests on WEB01 produced HTTP 200, 403 and 404 responses; Wazuh processed events through the `web-accesslog` and `nginx-errorlog` decoders. The reported alert rules included 31101 for 403/404 access events and 31301 for a 403 error log.
 
 These tests show application-level visibility. HTTP 403/404 responses alone are not proof of an attack, and the 200 response is a benign baseline rather than evidence of a security alert. The requests were local to WEB01, so they do not validate routed DMZ traffic or the Suricata sensor.
 

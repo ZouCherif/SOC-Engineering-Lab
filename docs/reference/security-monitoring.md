@@ -227,7 +227,53 @@ WEB01 is Ubuntu Server 26.04.1 LTS, amd64, `10.10.20.10/24`, interface `ens33` (
 | `num_logs` | 5 |
 | Lost / backlog | 0 / 0 at the reported inspection |
 
-Audit keys recorded: `audit-wazuh-w` (write), `audit-wazuh-r` (read), `audit-wazuh-a` (attribute), `audit-wazuh-x` (execution) and `audit-wazuh-c` (commands). The recovered `auditctl -l` record included privileged command execution (`audit-wazuh-c`) and sensitive paths below (`audit-wazuh-w`). The exact architecture filters, syscall conditions, permission masks and immutable-rule setting are not recovered.
+The 6 December exports of `auditctl -l` and `/etc/audit/rules.d/*.rules` confirm 14 loaded baseline rules matching the persistent definitions. Only two audit keys are used in this baseline: `audit-wazuh-c` for command execution and `audit-wazuh-w` for writes/attribute changes. Other Wazuh audit key conventions are not active rules in this export.
+
+**Persistent configuration — `/etc/audit/rules.d/audit.rules`** (functional directives, original comments omitted):
+
+```text
+-D
+-b 8192
+--backlog_wait_time 60000
+-f 1
+```
+
+**Persistent configuration — `/etc/audit/rules.d/50-soc-baseline.rules`** (operator export):
+
+```text
+# SOC Engineering Lab
+# Linux Audit Baseline v1
+
+# Privileged command execution from authenticated sessions
+-a always,exit -F arch=b64 -S execve,execveat -F euid=0 -F auid!=unset -k audit-wazuh-c
+-a always,exit -F arch=b32 -S execve,execveat -F euid=0 -F auid!=unset -k audit-wazuh-c
+
+# User and group management
+-a always,exit -F arch=b64 -F path=/etc/passwd -F perm=wa -k audit-wazuh-w
+-a always,exit -F arch=b64 -F path=/etc/shadow -F perm=wa -k audit-wazuh-w
+-a always,exit -F arch=b64 -F path=/etc/group -F perm=wa -k audit-wazuh-w
+-a always,exit -F arch=b64 -F path=/etc/gshadow -F perm=wa -k audit-wazuh-w
+
+# Privilege management
+-a always,exit -F arch=b64 -F path=/etc/sudoers -F perm=wa -k audit-wazuh-w
+-a always,exit -F arch=b64 -F dir=/etc/sudoers.d/ -F perm=wa -k audit-wazuh-w
+
+# SSH configuration
+-a always,exit -F arch=b64 -F dir=/etc/ssh/ -F perm=wa -k audit-wazuh-w
+
+# Systemd persistence
+-a always,exit -F arch=b64 -F dir=/etc/systemd/system/ -F perm=wa -k audit-wazuh-w
+
+# Audit configuration integrity
+-a always,exit -F arch=b64 -F dir=/etc/audit/ -F perm=wa -k audit-wazuh-w
+
+# Scheduled tasks
+-a always,exit -F arch=b64 -F path=/etc/crontab -F perm=wa -k audit-wazuh-w
+-a always,exit -F arch=b64 -F dir=/etc/cron.d -F perm=wa -k audit-wazuh-w
+-a always,exit -F arch=b64 -F dir=/var/spool/cron -F perm=wa -k audit-wazuh-w
+```
+
+The loaded output expands the permission-based rules into syscall lists and displays `auid!=-1` for `auid!=unset`. The two execution rules cover `execve` and `execveat` with effective UID 0 and a set login UID. The 12 file/directory rules are restricted to b64 and `perm=wa`; they do not audit reads or cover all possible persistence paths or 32-bit file operations. No `success=1` filter appears. The persistent export contains no `-e 2` directive; current runtime enable/immutable status requires `auditctl -s`. The first file clears existing rules when applied and sets an 8192-event backlog limit, backlog wait value 60000 and failure mode 1 (kernel logging); do not apply it blindly to a running host.
 
 | Category | Observed monitored paths |
 |---|---|
@@ -275,7 +321,31 @@ Reported alerts: 554 added, 550 modified, 553 deleted. A report_changes diff may
 | Reported response tests | 200, 403, 404 from local WEB01 |
 | Reported alert rules | 31101 (403/404 access); 31301 (403 error) |
 
-The 6 December export confirms `syslog` for both Nginx logs and the two realtime FIM directories in `linux-web-servers/agent.conf`. The `linux-common/agent.conf` contains a single `localfile` for `/var/log/audit/audit.log` with format `audit`. The exact Nginx server block and effective merged agent configuration remain pending.
+The 6 December export confirms `syslog` for both Nginx logs and the two realtime FIM directories in `linux-web-servers/agent.conf`. The `linux-common/agent.conf` contains a single `localfile` for `/var/log/audit/audit.log` with format `audit`. The exact Nginx site is now confirmed by the 6 December export; the effective merged agent configuration remains pending.
+
+**Deployed Nginx site — `/etc/nginx/sites-available/corp-web`** (enabled via `/etc/nginx/sites-enabled/corp-web`):
+
+```nginx
+server {
+    listen 10.10.20.10:80 default_server;
+    server_name web01.corp.example.test;
+
+    root /var/www/corp-web;
+    index index.html;
+
+    server_tokens off;
+    autoindex off;
+
+    access_log /var/log/nginx/access.log combined;
+    error_log /var/log/nginx/error.log warn;
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+}
+```
+
+The explicit address binds this server block to the DMZ IPv4 address; it does not grant inter-zone access or prove the DNS name resolves. `server_tokens off` suppresses the version, not all server identification; `autoindex off` prevents directory listings by this module. The combined access log records request and response metadata; the error log uses the warn threshold. HTTP has no TLS in this site block. The operator ran `systemctl is-active nginx auditd wazuh-agent` on 6 December and received three active statuses. A listening socket check and central alert evidence are separate validation steps.
 
 ```xml
 <!-- linux-common/agent.conf: functional content -->
@@ -591,7 +661,7 @@ Stable IDs below are assigned during documentation to identify historical observ
 | MON-010 | Windows alert ingestion | WS01 and DC01 alerts in SIEM | Observed | M13 |
 | MON-011 | Native Windows archive events | 4688, 4103, 4104, 1000/1001 received | Reported | Both hosts; archives reset to no |
 | MON-012 | Sysmon event collection | 1, 3, 11, 22 received | Reported | Eight RecordIds above |
-| MON-013 | Auditd running | Active rules; lost/backlog checked | Reported | 0/0 at sample; central alert proof pending |
+| MON-013 | Auditd running | Active rules; lost/backlog checked | Observed (service and rules); historical 0/0 reported | 6 December terminal exports; central audit alert proof pending |
 | MON-014 | FIM file creation | Rule 554 | Reported | WEB01 |
 | MON-015 | FIM file modification | Rule 550 | Reported | WEB01 |
 | MON-016 | FIM file deletion | Rule 553 | Reported | WEB01 |
@@ -620,7 +690,7 @@ The 100-image source archive includes 31 December captures. No primary December 
 | Medium | Sanitized raw and normalized firewall message pair | SOC01/FW01; Rsyslog, localfile, native rules and alert JSON already exported |
 | High | Actual group memberships and effective agent settings | SOC01 and agents; six central group files already exported; omit authentication secrets |
 | High | Actual Sysmon XML, version and selected original event records | WS01/DC01; preserve record IDs and timestamps; sanitize fields |
-| High | Auditd rules, relevant Nginx site and FIM/web alert evidence | WEB01 and Wazuh; do not copy private key or sensitive file contents |
+| High | FIM, Auditd and web alert evidence; current audit status and effective local/merged agent settings | WEB01 and Wazuh; persistent and loaded audit rules, Nginx site and service status exported; do not copy sensitive file contents |
 | High | Final generated Suricata address groups, enabled categories, EVE and actual loaded custom rule | FW01; export only relevant sanitized portions |
 | Medium | DMZ-06 and port alias | FW01; UFW numbered rules and defaults confirmed |
 | Medium | Postrotate ingestion and Wazuh index lifecycle | SOC01; Logrotate stanza confirmed; preserve original and current test dates |
