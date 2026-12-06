@@ -6,6 +6,8 @@ Notable changes to the lab are recorded here. Git history contains detailed edit
 
 ### Added
 
+- Phase 2 closure (6 December 2026): repeated native pfSense 87702 detection after rotation, 20/20 HTTPS attempts denied, fresh endpoint alerts and active services confirmed. Recorded the selected regression evidence and initial false-positive investigation candidates.
+
 - Suricata DMZ IDS (6 December 2026): ET Open, custom HTTP test signature SID 1000001, EVE JSON forwarding via Syslog-ng TCP 5514 and dedicated Rsyslog input; indexed native Wazuh rule 86601 verified.
 - EVE rotation on FW01 and SOC01; verified automatic collection continuity and a second manager alert after both rotations. Restored temporary HTTP exceptions and validated the firewall denial, five active services, three active agents and a 100-line valid JSON sample.
 
@@ -34,6 +36,8 @@ Notable changes to the lab are recorded here. Git history contains detailed edit
 
 ### Changed
 
+- Deferred automatic Wazuh index deletion/retention to Phase 6 after inspecting the current index inventory; no ISM policy deployed. Closed the monitoring baseline and made Detection Engineering the next milestone.
+
 - Increased Rsyslog maximum message size to 64 KiB after identifying split EVE statistics records; isolated and compressed the mixed pre-fix log locally. Added Suricata reference, selected original JSON and screenshots.
 
 - Added dashboard evidence of three active agents, six file integrity alerts and the indexed firewall correlation alert; confirmed DMZ rule ordering and preserved the original normalized firewall messages.
@@ -53,6 +57,6 @@ Notable changes to the lab are recorded here. Git history contains detailed edit
 
 - Additional USERS/SOC/RED/WAN and IPv6 validation, backup verification and recovery tests remain pending.
 - DFSREvent still reports historical initialization warnings; current SYSVOL state and functional checks pass. Coordinated snapshots are proposed, not confirmed; AD restore is untested.
-- Remaining monitoring checks include effective endpoint configurations, index retention, wider regression and firewall-specific post-rotation detection. Suricata is validated on the selected HTTP test; loss-free delivery, TLS transport, wider IDS coverage and restart recovery are not established. See the roadmap and validation register for scope.
+- The selected monitoring regression and firewall-specific post-rotation detection are complete. Effective endpoint configuration exports, wider detection coverage and index lifecycle management remain future work. Suricata is validated on the selected HTTP test; loss-free delivery, TLS transport, wider IDS coverage and restart recovery are not established. See the roadmap and validation register for scope.
 
 See the [roadmap](ROADMAP.md) for remaining work and the [WEB01 report](docs/reference/network.md#ref-web-tests), [WS01 report](docs/reference/network.md#ref-workstation-tests) and [monitoring validation register](docs/reference/security-monitoring.md#ref-tests) for the exact test scope.

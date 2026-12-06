@@ -15,8 +15,8 @@ I am building a virtual enterprise network to understand how security controls, 
 |---|---|---|
 | [01 — Network infrastructure](docs/01-network-infrastructure.md) | Segmented network, pfSense firewall, Linux server and Windows workstation | Operational baseline |
 | [02 — Active Directory and Windows security](docs/02-active-directory.md) | Corporate identities, domain join, delegated administration, security policies and event logging | Operational baseline |
-| [03 — Security monitoring](docs/03-security-monitoring.md) | Wazuh, endpoint telemetry, firewall logs and Suricata NIDS | In progress — documented checkpoint |
-| 04 — Detection engineering | Custom rules, controlled simulations and detection validation | Planned |
+| [03 — Security monitoring](docs/03-security-monitoring.md) | Wazuh, endpoint telemetry, firewall logs and Suricata NIDS | Validated baseline |
+| 04 — Detection engineering | Custom rules, controlled simulations and detection validation | Next milestone |
 | 05 — Security operations | Threat hunting, investigations and response playbooks | Planned |
 | 06 — Detection as code | Python validation framework, regression tests and CI/CD | Planned |
 | 07 — Hardening and recovery | Final isolation review, deployment automation and recovery tests | Planned |
@@ -49,8 +49,9 @@ The lab runs on a Windows host using VMware Workstation Pro. Four separate virtu
 | **11/11 Windows logging scenarios passed** | 15 distinct event IDs, including logons, process execution and directory changes |
 | **Windows telemetry validated within selected scope** | Dashboard alerts from WS01/DC01 and 8/8 matched Sysmon records in the manager archive |
 | **Linux telemetry validated within selected scope** | Six FIM lifecycle alerts across two directories, three Nginx alerts and central Auditd alert ingestion |
-| **Firewall-to-SIEM detection validated** | Repeated blocked traffic correlated using a native Wazuh rule |
-| **Network IDS integrated with the SIEM** | Custom Suricata HTTP signature, native Wazuh alert indexed, successful repeat after both log rotations |
+| **Firewall-to-SIEM detection validated** | Native repeated-block alert reproduced after log rotation |
+| **Network IDS integrated with the SIEM** | Custom Suricata HTTP signature, native Wazuh alert indexed, successful manager detection after both log rotations |
+| **Monitoring regression passed** | Three active endpoints with fresh alerts, five active SOC01 services, 100/100 sampled EVE lines valid |
 
 For example, I diagnosed an incorrect local administrator group configuration, traced it to a missing target identifier in the Group Policy configuration, corrected it and verified both administrator and standard-user access. See the [investigation](docs/02-active-directory.md#6-delegate-workstation-administration). During monitoring integration, I also separated Syslog transport from decoding by introducing Rsyslog normalization after direct Wazuh decoding failed; see [firewall integration](docs/03-security-monitoring.md#6-integrate-firewall-logs).
 
@@ -64,7 +65,7 @@ For example, I diagnosed an incorrect local administrator group configuration, t
 
 ## Scope and next milestone
 
-Endpoint, firewall and network IDS monitoring are operational within the documented test scope. Suricata's alert reached the SIEM and the detection was repeated after rotation on both collectors. Phase 2 closure still requires broader telemetry regression, Wazuh index retention and selected configuration checks. Recovery and other infrastructure checks remain in the [roadmap](ROADMAP.md).
+Endpoint, firewall and network IDS monitoring are operational within the documented test scope. Suricata's alert reached the SIEM and the detection was repeated after rotation on both collectors. I completed the Phase 2 monitoring baseline with fresh endpoint alerts and repeated network detections after log rotation. The next milestone is **Detection Engineering**: develop and test custom detections, assess false positives and run controlled simulations. Index lifecycle management is deferred to Phase 6; wider coverage, recovery and reproducibility checks remain in the [roadmap](ROADMAP.md).
 
 No comprehensive attack detection coverage, automated response or CI/CD pipeline is claimed. All tests are performed on authorized lab assets. This is a segmented environment, not an air gap or a production security certification.
 

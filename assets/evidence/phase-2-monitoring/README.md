@@ -19,4 +19,6 @@
 - [Suricata manager alerts](suricata-86601-manager-alerts.json): selected manager alert fields for both tests, exactly the fields returned by the final jq query; not a full alert export.
 - [Suricata terminal validation](suricata-validation.md): selected original terminal excerpts and summarized observations for connectivity, JSON splitting, rotation, restored policy, regression and cleanup. Not a complete transcript.
 
+- [Monitoring closure evidence](monitoring-closure.md): selected original terminal excerpts for firewall detection after rotation, final endpoint health and fresh alerts, and index inventory observations. Includes the explicit decision to defer ISM.
+
 See the [validation register](../../../docs/reference/security-monitoring.md#ref-tests).

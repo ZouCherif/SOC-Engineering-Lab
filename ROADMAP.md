@@ -2,7 +2,7 @@
 
 [Project overview](README.md) · [Changelog](CHANGELOG.md)
 
-Implementation backlog, not a list of delivered capabilities. Phase 1 operational baseline is documented; remaining closure checks are tracked below. Endpoint, firewall and network IDS monitoring are documented; remaining Phase 2 closure checks are tracked below. Check an item only after implementation, validation and documentation.
+Implementation backlog, not a list of delivered capabilities. Phase 1 operational baseline is documented; remaining closure checks are tracked below. The Phase 2 monitoring baseline is validated and documented; Phase 3 is the next milestone. Deferred hardening and reproducibility checks remain visible. Check an item only after implementation, validation and documentation.
 
 ## Phase 1 — Network infrastructure and Active Directory
 
@@ -33,8 +33,11 @@ Implementation backlog, not a list of delivered capabilities. Phase 1 operationa
 - [x] Configure local log normalization and rotation (rotation reported; configuration exported)
 - [x] Deploy Suricata DMZ IDS; validate custom HTTP signature, EVE TCP transport, native Wazuh rule 86601 and indexed alert
 - [x] Validate EVE rotation on FW01 and SOC01, repeat detection after rotation, restore temporary HTTP access policy and check service/agent health
-- [ ] Verify firewall-specific rotation through a fresh Wazuh detection, Wazuh index retention and broader telemetry regression
-- [ ] Confirm remaining configuration and evidence gaps before Phase 2 closure ([validation register](docs/reference/security-monitoring.md#ref-tests))
+- [x] Verify firewall detection after rotation (20/20 HTTPS attempts denied; new native 87702 alert)
+- [x] Verify final endpoint and collector regression within the selected scope (fresh alerts from all three endpoints, active services and restored network policy)
+- [x] Document and close the monitoring baseline ([validation register](docs/reference/security-monitoring.md#ref-tests))
+
+Scope closed on 6 December 2026. Index lifecycle and extended configuration/recovery checks are deferred to Phase 6; wider detection coverage and false-positive analysis belong to Phase 3.
 
 ## Phase 3 - Detection Engineering
 
@@ -61,6 +64,8 @@ Implementation backlog, not a list of delivered capabilities. Phase 1 operationa
 ## Phase 6 - Hardening and Reproducibility
 
 - [ ] Infrastructure hardening
+- [ ] Wazuh index lifecycle management (ISM), capacity review and retention/expiry validation; no policy deployed in Phase 2
+- [ ] Extended monitoring configuration and resilience checks (effective agent policies, IDS transport security, restart/outage recovery and loss accounting)
 - [ ] Deployment automation
 - [ ] Backup and recovery validation
 - [ ] Final security assessment

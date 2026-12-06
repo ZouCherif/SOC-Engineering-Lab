@@ -2,7 +2,7 @@
 
 [Home](../../README.md) · [Monitoring walkthrough](../03-security-monitoring.md) · [Network reference](network.md) · [Windows reference](windows.md) · [Evidence index](../../assets/screenshots/phase-2-monitoring/README.md)
 
-**Checkpoint:** 6 December 2026 — endpoint, firewall and DMZ network IDS monitoring. This reference contains deployed settings, selected evidence and read-only verification commands. Values marked reported were recorded during implementation but are not independently confirmed by the available exports. The reference is not a full system backup.
+**Checkpoint:** 6 December 2026 — Phase 2 monitoring baseline closed within the selected validation scope. This reference contains deployed settings, selected evidence and read-only verification commands. Values marked reported were recorded during implementation but are not independently confirmed by the available exports. The reference is not a full system backup.
 
 ## Reference index
 
@@ -718,17 +718,17 @@ The 6 December export confirms the complete deployed `/etc/logrotate.d/pfsense` 
 }
 ```
 
-This keeps seven rotations (not necessarily seven days), allows size-triggered rotation when Logrotate is invoked, delays compression of the newest rotated file and signals Rsyslog to reopen logs. The 20M threshold is not a continuous hard cap. A successful rename/recreate alone does not demonstrate that Rsyslog reopens its file or that Wazuh resumes reading. Fresh normalized firewall logs were observed after the reported historical rotation, including the 20:11:39 restored segmentation denial. A dedicated before/after firewall-rule alert test remains pending; avoid forcing a second rotation just to obtain a screenshot.
+This keeps seven rotations (not necessarily seven days), allows size-triggered rotation when Logrotate is invoked, delays compression of the newest rotated file and signals Rsyslog to reopen logs. The 20M threshold is not a continuous hard cap. A successful rename/recreate alone does not demonstrate that Rsyslog reopens its file or that Wazuh resumes reading. Fresh normalized firewall logs were observed after the reported historical rotation, including the 20:11:39 restored segmentation denial. At 20:38 the active file and filter.log.1 were present. Twenty controlled HTTPS attempts from WEB01 to SOC01 returned timeout code 28; the normalized file contained the blocks and the manager generated rule 87702 at 20:39:16.041 CET (level 10, tracker 1795623733). This confirms detection after the historical rotation, not loss-free delivery or indexing of the second alert. See [closure evidence](../../assets/evidence/phase-2-monitoring/monitoring-closure.md). Avoid forcing another rotation merely for a screenshot.
 
 | Storage class | State at checkpoint |
 |---|---|
 | Auditd local logs | 8 MiB/file, 5 files reported; rotation action needs confirmation |
-| pfSense normalized logs | Rotation reported; daily, maxsize 20M, seven rotations and delayed compression confirmed by export |
+| pfSense normalized logs | Archive present; daily, maxsize 20M, seven rotations and delayed compression; fresh post-rotation 87702 manager alert observed |
 | Suricata source EVE | 10 MB rotation trigger, 7-day retention configured; scheduled rotation and continuity observed |
 | Suricata received EVE | Daily, maxsize 100M, seven rotations; forced rotation and subsequent manager alert observed |
 | Suricata historical pre-fix gzip | 217 KiB, outside rotation policy; review/remove when no longer needed |
 | Wazuh JSON archives | Temporarily enabled for validation, then disabled (`logall_json=no`) |
-| Wazuh alerts/indexer | Retention and storage lifecycle not yet validated |
+| Wazuh alerts/indexer | Three daily alert indexes (10,808 documents, approximately 21.7 MB at inspection); no ISM policy; lifecycle deferred to Phase 6 |
 
 **Verification recipe (SOC01):**
 
@@ -739,7 +739,7 @@ sudo grep -R -n '/var/log/pfsense' /etc/logrotate.conf /etc/logrotate.d
 sudo logrotate --debug /etc/logrotate.conf
 ```
 
-Debug mode previews the configuration without rotating logs. Capture only the applicable stanza, not the entire machine's logs or backup files. Verify Wazuh's index lifecycle separately rather than treating OS rotation as index retention.
+Debug mode previews the configuration without rotating logs. Capture only the applicable stanza, not the entire machine's logs or backup files. Verify Wazuh's index lifecycle separately rather than treating OS rotation as index retention. On 6 December the dashboard showed no state management policies and the three daily alert indexes were unmanaged. With 87G available at the earlier disk sample, automatic deletion was intentionally deferred to Phase 6 to preserve investigation history. Review storage growth in the meantime; the proposed 90-day policy was not deployed.
 
 <a name="ref-tests"></a>
 ## 8. Validation register
@@ -774,12 +774,13 @@ Stable IDs below are assigned during documentation to identify historical observ
 | MON-024 | DMZ IDS signature | Ordinary URI no matching SID; marker triggers SID 1000001 | Observed within test sequence | M36; HTTP 200/404; EVE |
 | MON-025 | EVE transport and SIEM | Valid JSON, native 86601 alert indexed | Observed | Transport fragmentation corrected; M37, indexed JSON |
 | MON-026 | EVE rotation both collectors | Continued collection and new manager alert | Observed | Source inode change, receiver archive/reopen, second EVE and manager alert |
-| MON-027 | Firewall-specific post-rotation detection / retention | Fresh native detection and verified index lifecycle | Pending | Fresh normalized firewall logs observed; dedicated detection and index retention pending |
-| MON-028 | Comprehensive telemetry regression | All required sources, positive/negative tests | Pending | Basic health and continuity checked; broader scope to define before Phase 2 exit |
+| MON-027 | Firewall-specific post-rotation detection | Fresh native 87702 alert | Observed | Archive present, 20/20 denied, new level-10 alert at 20:39:16.041 |
+| MON-028 | Final scoped endpoint regression | Active services/agents, fresh endpoint alerts | Observed | Both Windows services running on each host, WEB01 services active and local HTTP 200; three endpoints with fresh manager alerts at 20:47–20:49 |
 | MON-029 | Restore segmentation | WS01 → WEB01 HTTP denied; temporary host exception removed | Observed | Timeout, em2 tracker 1795620933, UFW deletion |
 | MON-030 | EVE integrity | New sampled lines parse | Observed | 100/100 valid; not loss audit |
 | MON-031 | Service and endpoint health | Five services and three agents active | Observed | Terminal evidence, fresh firewall logs |
 | MON-032 | Mixed historical EVE cleanup | Isolated archive compressed | Observed | 217 KiB gzip, outside rotation |
+| MON-033 | Index lifecycle inventory | Inspect current indices and policies | Observed; ISM deferred | Three daily alert indexes green and unmanaged, no existing policies; Phase 6 retention task |
 
 Do not sum mixed observations into an unqualified pass percentage; these rows include repeated stages, an initial failed design, and outstanding work.
 
@@ -793,10 +794,10 @@ The implementation is supported by original screenshots and selected terminal/JS
 | Port alias numeric contents and full group assignment | Improve exact reproducibility; M32/M33 confirm the active agents and firewall rule |
 | Exact WS01 XML and effective endpoint settings | Improve reproducibility; displayed Sysmon filters match DC01 but hashes differ |
 | HTTP status fields, selected Auditd raw event and original pre-normalization Syslog message | Optional supporting detail; the normalized message and alert are now available |
-| Firewall-specific post-rotation alert and Wazuh retention | Fresh firewall detection and index storage lifecycle; Suricata post-rotation manager detection confirmed |
+| Wazuh retention and capacity (Phase 6) | Index lifecycle management and expiry verification; both firewall and Suricata post-rotation manager detections confirmed |
 | Suricata effective configuration and resilience | Generated config export optional; validate larger events, TLS/outage/restart recovery and full loss accounting if required |
-| Broader regression, IPv6 and recovery | Tracked in the [roadmap](../../ROADMAP.md) |
+| Extended regression, IPv6 and recovery | Wider coverage and recovery tracked in the [roadmap](../../ROADMAP.md); final scoped endpoint regression complete |
 
-Keep dates and evidence scope when adding new validation. Suricata's selected DMZ IDS scope is validated; remaining Phase 2 closure and later detection engineering are tracked in the roadmap.
+Keep dates and evidence scope when adding new validation. The selected monitoring baseline is closed. The final regression proves fresh alert receipt from all three endpoints, not exact matching of every test process or comprehensive coverage. The observed SMB and Microsoft Defender LSASS alerts are investigation candidates for Phase 3, not confirmed false positives. Extended effective configuration, resilience and retention checks are deferred to Phase 6; see the roadmap.
 
 [← Monitoring walkthrough](../03-security-monitoring.md) · [Roadmap](../../ROADMAP.md)

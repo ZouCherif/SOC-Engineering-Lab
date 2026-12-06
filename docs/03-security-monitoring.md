@@ -4,7 +4,7 @@
 
 **Goal:** Centralize security events from the corporate network so that activity on Windows, Linux and the firewall can be investigated from one place without weakening network segmentation.
 
-**Milestone:** Endpoint, firewall and DMZ network IDS monitoring implemented and tested on 4–6 December 2026. Phase 2 closure checks remain.
+**Milestone:** Endpoint, firewall and DMZ network IDS monitoring implemented and tested on 4–6 December 2026. Phase 2 monitoring baseline closed after the final scoped regression.
 
 ## Contents
 
@@ -229,7 +229,7 @@ I tested the existing segmentation policy by attempting an unauthorized HTTPS co
 
 This is a native Wazuh rule, not a custom detection I authored. Multiple blocked packets can belong to a single connection attempt, so the alert is not proof of 18 attacks or a credential brute-force attempt.
 
-To prevent the normalized firewall log from growing indefinitely, I configured Logrotate with daily rotation, an additional size trigger and seven retained rotations. File rotation and permissions were reported verified; continued ingestion after rotation and index retention still require a dedicated check. See the [retention reference](reference/security-monitoring.md#ref-retention).
+To prevent the normalized firewall log from growing indefinitely, I configured Logrotate with daily rotation, an additional size trigger and seven retained rotations. A later controlled test confirmed continued ingestion after rotation: all 20 HTTPS attempts from WEB01 to SOC01 timed out, the firewall logged the blocks, and rule 87702 generated a fresh level-10 alert at 20:39:16 CET. Index retention is a separate lifecycle concern deferred to Phase 6. See the [retention reference](reference/security-monitoring.md#ref-retention).
 
 ## 8. Integrate Suricata network intrusion detection
 
@@ -312,12 +312,20 @@ The [technical reference](reference/security-monitoring.md#ref-suricata) contain
 | File integrity | 6/6 expected alerts across two monitored directories |
 | Nginx | Access and error alerts received |
 | Firewall logging | Normalization and native repeated-block alert confirmed |
-| Firewall log rotation | Configuration confirmed; fresh normalized logs observed |
+| Firewall log rotation | Archive present; 20/20 attempts denied; new 87702 alert observed |
 | Suricata IDS and SIEM | Custom signature, native 86601 alert indexed; manager detection repeated after both rotations |
 | EVE and segmentation | 100/100 sampled lines valid; temporary rules removed and denial confirmed |
 
-The [validation register](reference/security-monitoring.md#ref-tests) distinguishes observed evidence from reported results and unfinished checks. This milestone provides an operational foundation for security monitoring; it is not comprehensive detection coverage or a production-ready SOC.
+### Final regression and scope closure
 
-Next I will finish the remaining Phase 2 closure checks before broader detection engineering. Firewall-specific post-rotation alert verification, Wazuh index retention, comprehensive telemetry regression and recovery remain tracked in the [roadmap](../ROADMAP.md).
+I checked both Windows hosts: Wazuh and Sysmon were running, and a harmless `whoami.exe /all` command completed on each. WEB01's agent, Auditd and Nginx were active; `sudo whoami` returned root and a local HTTP request returned 200. All three remote agents were active and fresh Wazuh alerts were present between 20:47 and 20:49 CET. The Windows process alert on WS01 and Auditd `whoami` alert on WEB01 provide useful activity evidence; the available DC01 summary confirms fresh events but does not identify the exact test process. I did not repeat every original telemetry scenario.
+
+The native rules also surfaced possible administrative-share access and LSASS access by Microsoft Defender. These are investigation candidates, not confirmed attacks or confirmed false positives. I will examine their underlying telemetry during detection engineering.
+
+I inspected the index inventory: three daily alert indexes held 10,808 documents and approximately 21.7 MB, with no ISM policy. Given the available disk capacity and the value of retaining investigation history, I deferred automatic index deletion until Phase 6. OS log rotation remains active. I did not deploy an ISM policy.
+
+See the [closure evidence](../assets/evidence/phase-2-monitoring/monitoring-closure.md) and [validation register](reference/security-monitoring.md#ref-tests) for observed evidence, limitations and deferred checks. This milestone provides an operational foundation for security monitoring; it is not comprehensive detection coverage or a production-ready SOC.
+
+Next I will move to **Detection Engineering**: author and validate custom rules, investigate native alert quality, map detections to observed behavior and conduct controlled adversary simulations. Extended monitoring resilience, index lifecycle and recovery remain tracked in the [roadmap](../ROADMAP.md).
 
 [← 02 — Active Directory](02-active-directory.md) | [Technical reference](reference/security-monitoring.md) | [Screenshot evidence](../assets/screenshots/phase-2-monitoring/README.md) | [Terminal evidence](../assets/evidence/phase-2-monitoring/README.md)
