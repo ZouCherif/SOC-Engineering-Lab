@@ -502,4 +502,4 @@ The domain and native Windows telemetry are operational within the tested scope.
 
 The next milestone is **Security Monitoring with Wazuh**. I will collect the existing events from the Windows machines, verify the parsed fields and add Linux and network telemetry before claiming any detection capability.
 
-[← 01 — Network](01-network-infrastructure.md) | [Home](../README.md) | [Technical reference](reference/windows.md)
+[← 01 — Network](01-network-infrastructure.md) | [Home](../README.md) | [Technical reference](reference/windows.md) · [03 — Security monitoring →](03-security-monitoring.md)

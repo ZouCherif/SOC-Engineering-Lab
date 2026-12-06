@@ -6,6 +6,12 @@ Notable changes to the lab are recorded here. Git history contains detailed edit
 
 ### Added
 
+- Phase 2 checkpoint (4–6 December 2026): SOC01 Ubuntu 24.04.5 LTS, Wazuh all-in-one installation, restricted management and agent enrollment; service and index health reported.
+- Three per-host agent access exceptions, Windows native/Sysmon collection, WEB01 Auditd, FIM and Nginx log monitoring; selected positive and negative telemetry tests recorded.
+- FW01 remote firewall logging via Rsyslog normalization to `/var/log/pfsense/filter.log`, reported native rule 87702 alert and log rotation validation.
+- Suricata package 7.0.10 / engine 8.0.7 on DMZ em3, passive IDS running; custom HTTP marker rule prepared, detection and SIEM transport pending.
+- Monitoring walkthrough, technical reference, validation register, editable topology and selected dated screenshots with SHA-256 integrity index and explicit redactions.
+
 - DC01: Windows Server 2025 AD DS forest, DNS forwarding, domain time hierarchy, HQ-SITE and USERS subnet mapping.
 - Identity architecture: 12 custom OUs, seven security groups, nine enabled accounts and validated AGDLP nesting in a user token.
 - WS01 domain join, secure channel, Kerberos and scoped workstation administration; corrected GPP target SID and removed the unintended local group.
@@ -25,6 +31,7 @@ Notable changes to the lab are recorded here. Git history contains detailed edit
 
 ### Changed
 
+- Updated README, roadmap and architecture to distinguish the Phase 1 baseline from the Phase 2 monitoring checkpoint. Kept historical tests and the first two chapters unchanged.
 - Reorganized the documentation into two chronological walkthroughs and two optional technical references, preserving configuration recipes, historical test evidence and all original screenshots.
 - Simplified the project overview, explained technical terms in context, embedded relevant evidence beside implementation steps, and added chapter navigation.
 
@@ -36,6 +43,7 @@ Notable changes to the lab are recorded here. Git history contains detailed edit
 
 - Additional USERS/SOC/RED/WAN and IPv6 validation, backup verification and recovery tests remain pending.
 - DFSREvent still reports historical initialization warnings; current SYSVOL state and functional checks pass. Coordinated snapshots are proposed, not confirmed; AD restore is untested.
-- Wazuh, detection engineering and response automation are planned, not deployed.
+- Several Phase 2 configuration files and primary alert/log evidence were not recovered. The reference explicitly distinguishes historical operator reports, screenshot observations and proposed verification recipes. Rsyslog, Logrotate, six central agent group files and native pfSense rule definitions were recovered from 6 December terminal exports. Sysmon XML, effective endpoint settings, final Wazuh localfile block and primary alert evidence remain pending.
+- Suricata running does not establish a successful signature match, EVE output or SIEM transport. Comprehensive detection engineering and response automation remain planned.
 
-See the [roadmap](ROADMAP.md) for remaining work and the [WEB01 report](docs/reference/network.md#ref-web-tests) and [WS01 report](docs/reference/network.md#ref-workstation-tests) for the exact test scope.
+See the [roadmap](ROADMAP.md) for remaining work and the [WEB01 report](docs/reference/network.md#ref-web-tests), [WS01 report](docs/reference/network.md#ref-workstation-tests) and [monitoring validation register](docs/reference/security-monitoring.md#ref-tests) for the exact test scope.
