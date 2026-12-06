@@ -18,7 +18,3 @@ Selected original screenshots from 4–6 December 2026 supporting the endpoint a
 | M34a | [M34a-fim-web-content.png](M34a-fim-web-content.png) | image(20261206-162808).png | Three WEB01 web content lifecycle alerts. | Original |
 | M34b | [M34b-fim-nginx-config.png](M34b-fim-nginx-config.png) | image(20261206-162821).png | Three WEB01 Nginx configuration lifecycle alerts; unrelated Windows events also visible. | Original |
 | M35 | [M35-pfsense-correlated-alert.png](M35-pfsense-correlated-alert.png) | image(20261206-163106).png | Indexed rule 87702, level 10, matching historical timestamp. | Original |
-
-## Integrity
-
-[SHA256SUMS](SHA256SUMS) records hashes of the published files, including redacted versions. These establish package integrity only. The original source archive and earlier repository checkpoint preserve the omitted captures.

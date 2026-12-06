@@ -41,7 +41,7 @@ Retain significant troubleshooting when it explains a meaningful decision, diagn
 - [ ] Recovery limitations and material unresolved issues remain visible.
 - [ ] README metrics and changelog reflect only supported outcomes.
 
-Evidence is not a forensic acquisition. Preserve original screenshots or explicitly record redactions; review the entire Git history before any public release. A .gitignore does not remove tracked secrets.
+Keep screenshots focused on configuration and validation results. Preserve original screenshots or record necessary redactions; screenshot checksum inventories are not needed. Review the entire Git history before any public release. A .gitignore does not remove tracked secrets.
 
 ## Editorial references
 

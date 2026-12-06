@@ -1,6 +1,6 @@
 # Phase 2 — Terminal evidence
 
-- [pfSense rule 87702 alert](pfsense-87702.json): selected original fields exported from SOC01 `/var/ossec/logs/alerts/alerts.json` by the operator using `jq` on 6 December 2026. JSON reformatted for readability; field values preserved. This is not a full raw alert or a forensic acquisition. The native MITRE mapping is not proof of brute force.
+- [pfSense rule 87702 alert](pfsense-87702.json): selected original fields exported from SOC01 `/var/ossec/logs/alerts/alerts.json` by the operator using `jq` on 6 December 2026. JSON reformatted for readability; field values preserved. This export contains selected alert fields. The native MITRE mapping is not proof of brute force.
 
 - [pfSense indexed normalized messages](pfsense-87702-indexed-messages.json): selected original fields from the dashboard JSON detail of the same alert, including the triggering message and 11 previous messages. This is a selection, not the full index document or all 18 rule matches.
 

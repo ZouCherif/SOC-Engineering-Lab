@@ -22,7 +22,7 @@ Notable changes to the lab are recorded here. Git history contains detailed edit
 - VMware network segmentation: four internal security zones and one NAT uplink.
 - FW01: five active interfaces, automatic outbound NAT, internal DNS/NTP and 16 custom IPv4 interface rules.
 - WEB01: Ubuntu Server 26.04.1 LTS, static addressing and Chrony using FW01.
-- Nine WEB01 network acceptance tests with a dated report, five original screenshots and SHA-256 evidence index.
+- Nine WEB01 network acceptance tests with a dated report, five original screenshots.
 - WS01: Windows 11 Pro, native security controls, static IPv4, VMware Tools and internal NTP.
 - Ten WS01 network acceptance tests with firewall log correlation.
 - Recovery snapshots for FW01, WEB01 and WS01 (creation reported; restoration not tested).

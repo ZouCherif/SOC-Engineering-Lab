@@ -1285,7 +1285,7 @@ The two repeated TCP SYN sequences share their respective connection tuples and 
 <a name="ref-web-tests-4-evidence-quality-and-limitations"></a>
 ### 4. Evidence quality and limitations
 
-The [evidence index](../../assets/screenshots/phase-1-network/README.md) identifies the five original screenshots, renamed without changing their pixels, and lists their SHA-256 checksums. This is a historical engineering record, not a forensic acquisition. The source files show internal lab addresses and a local username; review them again before public release.
+The [evidence index](../../assets/screenshots/phase-1-network/README.md) identifies the five original screenshots and describes the results they demonstrate. The source files show internal lab addresses and a local username; review them again before public release.
 
 - NET-001, NET-002 and NET-004 lack dedicated positive-result screenshots. Retain their reported PASS results and collect fresh evidence when the baseline is rerun. Do not fabricate terminal output.
 - NET-007 demonstrates one blocked DMZ-to-SOC TCP flow, not all inter-zone combinations or ports. No firewall can enforce direct Layer 2 traffic within a single segment in this design.

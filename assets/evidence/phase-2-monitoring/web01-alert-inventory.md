@@ -18,4 +18,4 @@ Source: operator terminal output on SOC01, querying `/var/ossec/logs/alerts/aler
 
 The two Auditd rule counts confirm central alert ingestion. They do not establish that SELinux is enforcing, that the command executions were malicious, or that each file-watch rule was tested. Vulnerability alert counts may repeat CVEs across packages and reflect feed changes; no manual remediation count is inferred. Rootcheck alerts are not confirmed compromises.
 
-The selected historical FIM and Nginx alerts were absent from the current file but recovered in the 5 December archive: [original selected alert fields](web01-fim-nginx.json). The archive was listed at 787K compressed, with a corresponding checksum file. Checksum verification was not performed on the source system.
+The selected historical FIM and Nginx alerts were absent from the current file but recovered in the 5 December archive: [original selected alert fields](web01-fim-nginx.json).
