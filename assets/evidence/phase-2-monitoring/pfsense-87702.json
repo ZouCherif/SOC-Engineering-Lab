@@ -1,0 +1,65 @@
+{
+  "timestamp": "2026-12-06T00:24:59.260+0100",
+  "rule": {
+    "level": 10,
+    "description": "Multiple pfSense firewall blocks events from same source.",
+    "id": "87702",
+    "mitre": {
+      "id": [
+        "T1110"
+      ],
+      "tactic": [
+        "Credential Access"
+      ],
+      "technique": [
+        "Brute Force"
+      ]
+    },
+    "frequency": 18,
+    "firedtimes": 1,
+    "mail": false,
+    "groups": [
+      "pfsense",
+      "multiple_blocks"
+    ],
+    "pci_dss": [
+      "1.4",
+      "10.6.1"
+    ],
+    "gpg13": [
+      "4.12"
+    ],
+    "hipaa": [
+      "164.312.a.1",
+      "164.312.b"
+    ],
+    "nist_800_53": [
+      "SC.7",
+      "AU.6"
+    ],
+    "tsc": [
+      "CC6.7",
+      "CC6.8",
+      "CC7.2",
+      "CC7.3"
+    ]
+  },
+  "agent": {
+    "id": "000",
+    "name": "soc01"
+  },
+  "decoder": {
+    "name": "pf"
+  },
+  "data": {
+    "protocol": "tcp",
+    "action": "block",
+    "srcip": "10.10.20.10",
+    "srcport": "39088",
+    "dstip": "10.10.30.10",
+    "dstport": "443",
+    "id": "1795623733",
+    "length": "0"
+  },
+  "location": "/var/log/pfsense/filter.log"
+}

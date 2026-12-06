@@ -103,7 +103,7 @@ Recovered inbound policy (UFW):
 | 10.10.20.10 | 1514/tcp, 1515/tcp | WEB01 agent/enrollment |
 | 10.10.30.1 | 514/udp | pfSense logs |
 
-The operator's 6 December `ufw status numbered` output confirms UFW active and exactly the six allow entries above (1514:1515/tcp for each endpoint). Default policies still require `ufw status verbose`. Port 1514 is the communication channel; 1515 is the enrollment channel. Do not open indexer/API or management ports broadly for enrollment. Same-segment connections from the host bypass the routed firewall. Check IPv6 policy separately.
+The operator's 6 December `ufw status numbered` output confirms UFW active and exactly the six allow entries above (1514:1515/tcp for each endpoint). The 6 December `ufw status verbose` export confirms default deny incoming, allow outgoing, disabled routed policy, logging on (low), and new profiles skipped. Port 1514 is the communication channel; 1515 is the enrollment channel. Do not open indexer/API or management ports broadly for enrollment. Same-segment connections from the host bypass the routed firewall. Check IPv6 policy separately.
 
 ### Agent inventory and grouping
 
@@ -387,7 +387,16 @@ input(
 )
 ```
 
-The dedicated ruleset selects only filterlog from FW01's SOC address, writes a reconstructed header and original message body, and stops further processing of input assigned to this ruleset. The source-IP check is not cryptographic authentication. Wazuh consumes the normalized file without owning UDP 514; agent TCP 1514 remains separate. The actual Wazuh localfile block and raw before/after samples are still pending. Do not modify the vendor decoder to reproduce this design.
+The dedicated ruleset selects only filterlog from FW01's SOC address, writes a reconstructed header and original message body, and stops further processing of input assigned to this ruleset. The source-IP check is not cryptographic authentication. Wazuh consumes the normalized file without owning UDP 514; agent TCP 1514 remains separate. The 6 December export confirms the following exact Wazuh input in `/var/ossec/etc/ossec.conf` (lines 41–44):
+
+```xml
+<localfile>
+  <log_format>syslog</log_format>
+  <location>/var/log/pfsense/filter.log</location>
+</localfile>
+```
+
+Raw before/after samples remain pending. Do not modify the vendor decoder to reproduce this design.
 
 ### Rule chain recovered from the installed ruleset discussion
 
@@ -399,7 +408,7 @@ The dedicated ruleset selects only filterlog from FW01's SOC address, writes a r
 
 The 6 December export from `/var/ossec/ruleset/rules/0540-pfsense_rules.xml` confirms native vendor rules: 87700 matches decoder `pf` and program `filterlog`; 87701 depends on 87700, matches action `block`, and uses `no_log`; 87702 depends on prior 87701 matches via `if_matched_sid` and `same_source_ip`, with level 10, frequency 18, timeframe 45 and ignore 240. The vendor assigns MITRE ATT&CK T1110; this is not proof of brute-force activity in the controlled denial test. The recursive grep found these IDs only in the vendor file, not in the local rules directory. The local rule and decoder files exist but their content has not yet been inspected. No custom pfSense correlation rule is claimed. `no_log` can suppress standalone alert output; it does not mean the source file contains no firewall logs. A level 10 rule is a SIEM severity assignment, not measured attack impact.
 
-### Reported end-to-end test (5–6 December)
+### End-to-end test (5–6 December; alert export verified)
 
 | Field | Observation |
 |---|---|
@@ -411,7 +420,7 @@ The 6 December export from `/var/ossec/ruleset/rules/0540-pfsense_rules.xml` con
 | Wazuh alert | Rule 87702, level 10 |
 | Threshold recorded | 18 events in 45 seconds; ignore 240 seconds |
 
-The operator reported that the alert fired. The original event JSON and raw sample are not in the supplied archive. Do not construct a fictitious `filterlog` sample or claim that 18 events were 18 distinct connections. TCP SYN retransmissions may raise the counter. This is a controlled denial test, not an attack simulation or a coverage assessment.
+The original selected alert fields were exported from `/var/ossec/logs/alerts/alerts.json` on 6 December with `jq`; see [the JSON evidence](../../assets/evidence/phase-2-monitoring/pfsense-87702.json). The timestamp is `2026-12-06T00:24:59.260+0100`; agent `000` (`soc01`), decoder `pf`, source port `39088`, `firedtimes: 1`, `length: 0`, and location `/var/log/pfsense/filter.log` are present. The exported fields do not include an interface, original raw event or preceding 18 records; em3 is retained from the historical test record. This corroborates the alert rather than establishing a new live test. Do not construct a fictitious `filterlog` sample or claim that 18 events were 18 distinct connections. TCP SYN retransmissions may raise the counter. This is a controlled denial test, not an attack simulation or a coverage assessment.
 
 ### Verification recipe (SOC01; administrator)
 
@@ -566,7 +575,7 @@ The signature uses the normalized HTTP URI of an established request to a server
 <a name="ref-tests"></a>
 ## 8. Validation register
 
-Stable IDs below are assigned during documentation to identify historical observations and pending tests; they were not necessarily used during execution. **Observed** means direct screenshot evidence; **Reported** means a recovered operator observation with no corresponding primary image in this package; **Pending** means no result is claimed. A screenshot can support only the scope described.
+Stable IDs below are assigned during documentation to identify historical observations and pending tests; they were not necessarily used during execution. **Observed** means direct screenshot or original terminal/JSON evidence (identified per row); **Reported** means a recovered operator observation with no corresponding primary image in this package; **Pending** means no result is claimed. A screenshot can support only the scope described.
 
 | ID | Test | Expected | Result | Evidence |
 |---|---|---|---|---|
@@ -590,8 +599,8 @@ Stable IDs below are assigned during documentation to identify historical observ
 | MON-018 | Local HTTP 403 | Access/error records; expected alert | Reported | 31101/31301 |
 | MON-019 | Local HTTP 404 | Access record; expected alert | Reported | 31101 |
 | MON-020 | Firewall Syslog direct decoding | Parse received message | Reported failed | RFC3164 and RFC5424 attempts |
-| MON-021 | Normalized firewall ingestion | Native decoder processes normalized event | Reported | Rsyslog architecture; raw sample missing |
-| MON-022 | Repeated WEB01 → SOC01:443 deny | Rule 87702 alert | Reported | Level 10, tracker 1795623733 |
+| MON-021 | Normalized firewall ingestion | Native decoder processes normalized event | Observed | Exact configuration and 87702 JSON; raw sample missing |
+| MON-022 | Repeated WEB01 → SOC01:443 deny | Rule 87702 alert | Observed | [Original alert fields](../../assets/evidence/phase-2-monitoring/pfsense-87702.json); level 10, tracker 1795623733 |
 | MON-023 | Logrotate | Rotated file, correct permissions | Reported | filter.log.1, 0640 syslog:adm |
 | MON-024 | Suricata startup | DMZ running, no blocking | Observed | M31 |
 | MON-025 | Suricata marker + benign control | Positive/negative SID behavior | Pending | No alert evidence |
@@ -604,20 +613,20 @@ Do not sum mixed observations into an unqualified pass percentage; these rows in
 <a name="ref-closure"></a>
 ## 9. Configuration and evidence closure
 
-The 100-image source archive includes 31 December captures. No primary December screenshot showing the exact Sysmon XML, Auditd/FIM test alerts, Rsyslog template, rule 87702 alert or Logrotate output was present. Recovered operator reports are retained as such, rather than replaced by fabricated screenshots. The existing November evidence remains untouched. See the [evidence index](../../assets/screenshots/phase-2-monitoring/README.md).
+The 100-image source archive includes 31 December captures. No primary December screenshot showing the exact Sysmon XML, Auditd/FIM test alerts, Rsyslog template, rule 87702 alert or Logrotate output was present. Recovered operator reports are retained as such unless independently supported by original terminal or JSON exports. The rule 87702 alert, Wazuh localfile block and UFW defaults are now confirmed by the operator's 6 December exports; no screenshot has been fabricated. The existing November evidence remains untouched. See the [evidence index](../../assets/screenshots/phase-2-monitoring/README.md).
 
 | Priority | Needed export | Where / scope |
 |---|---|---|
-| High | Wazuh localfile block and sanitized before/after messages plus actual 87702 alert JSON | SOC01; exact applicable blocks only; Rsyslog and native rules already exported |
+| Medium | Sanitized raw and normalized firewall message pair | SOC01/FW01; Rsyslog, localfile, native rules and alert JSON already exported |
 | High | Actual group memberships and effective agent settings | SOC01 and agents; six central group files already exported; omit authentication secrets |
 | High | Actual Sysmon XML, version and selected original event records | WS01/DC01; preserve record IDs and timestamps; sanitize fields |
 | High | Auditd rules, relevant Nginx site and FIM/web alert evidence | WEB01 and Wazuh; do not copy private key or sensitive file contents |
 | High | Final generated Suricata address groups, enabled categories, EVE and actual loaded custom rule | FW01; export only relevant sanitized portions |
-| Medium | UFW default policies, DMZ-06 and port alias | SOC01/FW01; numbered UFW rules confirmed |
+| Medium | DMZ-06 and port alias | FW01; UFW numbered rules and defaults confirmed |
 | Medium | Postrotate ingestion and Wazuh index lifecycle | SOC01; Logrotate stanza confirmed; preserve original and current test dates |
 | Medium | Resource and package/service snapshots | SOC01/agents; distinguish installed versions from targets |
 | Medium | Recovery and remaining Phase 1 checks | All hosts; no raw backups in public repository |
 
-When a configuration export is recovered later, retain the original date of the reported test and label the export with the collection date. Do not silently substitute new evidence for historical observations. The live lab is the source of truth for exact deployed settings. No changes to the lab were executed as part of this documentation checkpoint. Additional 6 December terminal exports confirm the six shared group files, Rsyslog and Logrotate stanzas, native pfSense rule chain, UFW numbered rules and agent inventory; they do not constitute fresh end-to-end alert tests.
+When a configuration export is recovered later, retain the original date of the reported test and label the export with the collection date. Do not silently substitute new evidence for historical observations. The live lab is the source of truth for exact deployed settings. No changes to the lab were executed as part of this documentation checkpoint. Additional 6 December terminal exports confirm the six shared group files, Rsyslog and Logrotate stanzas, native pfSense rule chain, UFW numbered rules and agent inventory; they do not constitute fresh end-to-end alert tests. The original rule 87702 alert fields, Wazuh localfile and UFW defaults have also been exported and are documented above.
 
 [← Monitoring walkthrough](../03-security-monitoring.md) · [Roadmap](../../ROADMAP.md)

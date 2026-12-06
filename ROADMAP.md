@@ -29,7 +29,7 @@ Implementation backlog, not a list of delivered capabilities. Phase 1 operationa
 
 - [x] Wazuh deployment (all-in-one stack; dashboard observed)
 - [ ] Endpoint telemetry collection — three agents enrolled as reported, selected native Windows/Sysmon/FIM/Nginx tests reported; central Auditd alert proof, final configuration exports and regression pending
-- [ ] Network telemetry collection — pfSense normalization and rule 87702 reported working; Suricata installed and running on DMZ, positive/negative marker tests, local EVE and SIEM transport pending
+- [ ] Network telemetry collection — pfSense normalization and rule 87702 confirmed by original alert field export; Suricata installed and running on DMZ, positive/negative marker tests, local EVE and SIEM transport pending
 - [ ] Log retention and normalization — pfSense rotation reported; normalization/rotation stanzas exported; post-rotation ingestion and Wazuh retention pending
 - [ ] Verify and sanitize actual deployed configurations, complete evidence register and confirm monitoring scope/limitations
 

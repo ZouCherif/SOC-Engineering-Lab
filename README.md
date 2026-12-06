@@ -25,9 +25,9 @@ Read the chapters in order. Each explains the goal, the configuration, the reaso
 
 ## Architecture
 
-![Current monitoring architecture](assets/diagrams/monitoring-topology.svg)
+![Enterprise lab network topology](assets/diagrams/project-topology.svg)
 
-The lab runs on a Windows host using VMware Workstation Pro. Four separate virtual networks organize employees, application servers, security monitoring and future attack simulations. A pfSense firewall controls traffic between those networks. The monitoring architecture distinguishes working endpoint/firewall collection paths from the pending Suricata integration. See the [original topology](assets/diagrams/network-topology.svg) for the Phase 1 baseline.
+The lab runs on a Windows host using VMware Workstation Pro. Four separate virtual networks organize employees, application servers, security monitoring and future attack simulations. A pfSense firewall controls traffic between those networks. For telemetry paths and integration details, see [Chapter 03 — Security monitoring](docs/03-security-monitoring.md).
 
 | System | Purpose | Status |
 |---|---|---|
@@ -48,7 +48,8 @@ The lab runs on a Windows host using VMware Workstation Pro. Four separate virtu
 | **4 custom Group Policy Objects** | Workstation administration, role-specific auditing and PowerShell logging |
 | **11/11 Windows logging scenarios passed** | 15 distinct event IDs, including logons, process execution and directory changes |
 | **Central Windows alert ingestion observed** | Dashboard shows alerts from WS01 and DC01; three endpoint agents enrolled according to recovered deployment records |
-| **Linux and firewall telemetry reported validated** | FIM lifecycle, web logs and native pfSense repeated-block alert 87702; Rsyslog, Logrotate and central group configurations exported; primary alert evidence and remaining exports pending |
+| **Linux telemetry reported validated** | FIM lifecycle and web logs; primary alert evidence still pending |
+| **Firewall-to-SIEM detection validated** | Native rule 87702, level 10; original alert fields confirm the controlled WEB01 → SOC01 deny test |
 | **Suricata DMZ sensor running** | Passive IDS on em3, blocking disabled; signature and EVE integration not yet validated |
 
 For example, I diagnosed an incorrect local administrator group configuration, traced it to a missing target identifier in the Group Policy configuration, corrected it and verified both administrator and standard-user access. See the [investigation](docs/02-active-directory.md#6-delegate-workstation-administration). During monitoring integration, I also separated Syslog transport from decoding by introducing Rsyslog normalization after direct Wazuh decoding failed; see [firewall integration](docs/03-security-monitoring.md#6-integrate-firewall-logs).

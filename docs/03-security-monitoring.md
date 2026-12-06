@@ -70,7 +70,7 @@ After installation, I verified access to the dashboard from the management host 
 
 ### Restrict administration and ingestion
 
-I used UFW on SOC01 to limit inbound services to the required sources. SSH (TCP 22) and the HTTPS dashboard (TCP 443) are restricted to the physical management host. TCP 1514 (agent communication) and 1515 (enrollment) are allowed from the three monitored endpoints. UDP 514 is restricted to the SOC-side address of FW01 for firewall logging. The indexer and Wazuh API are not exposed to USERS or DMZ by these exceptions.
+I used UFW on SOC01 to limit inbound services to the required sources. The exported verbose status confirms default-deny incoming, default-allow outgoing, routed policy disabled and low-level logging enabled. SSH (TCP 22) and the HTTPS dashboard (TCP 443) are restricted to the physical management host. TCP 1514 (agent communication) and 1515 (enrollment) are allowed from the three monitored endpoints. UDP 514 is restricted to the SOC-side address of FW01 for firewall logging. The indexer and Wazuh API are not exposed to USERS or DMZ by these exceptions.
 
 The firewall and UFW provide complementary controls. The management host shares the SOC segment with SOC01; its direct traffic does not traverse pfSense, making host-level filtering particularly important. See the [access matrix](reference/security-monitoring.md#ref-access).
 
@@ -172,23 +172,26 @@ flowchart LR
 
 I moved UDP reception to Rsyslog and wrote normalized firewall records to `/var/log/pfsense/filter.log`. Wazuh reads that file through `localfile`, preserving its separate secure agent listener on TCP 1514. The recovered record identifies the native decoder file `/var/ossec/ruleset/decoders/0455-pfsense_decoders.xml`.
 
-This separates transport and normalization from detection. It also retains local evidence for troubleshooting. The 6 December configuration export confirms a dedicated UDP listener bound to SOC01, source and program-name filtering, and an RFC3164-style template that reconstructs the header while retaining the message payload. The [technical reference](reference/security-monitoring.md#ref-firewall-logs) records the exact stanza. The final Wazuh localfile block and a sanitized before/after message pair remain to be collected. UDP Syslog is unauthenticated and may lose messages. Source filtering and the dedicated segment reduce exposure but do not provide cryptographic authenticity or guaranteed delivery.
+This separates transport and normalization from detection. It also retains local evidence for troubleshooting. The 6 December configuration export confirms a dedicated UDP listener bound to SOC01, source and program-name filtering, and an RFC3164-style template that reconstructs the header while retaining the message payload. The [technical reference](reference/security-monitoring.md#ref-firewall-logs) records the exact stanza. The exported Wazuh configuration confirms a `syslog` localfile for `/var/log/pfsense/filter.log`. A sanitized before/after message pair remains to be collected. UDP Syslog is unauthenticated and may lose messages. Source filtering and the dedicated segment reduce exposure but do not provide cryptographic authenticity or guaranteed delivery.
 
 See the [firewall ingestion reference](reference/security-monitoring.md#ref-firewall-logs) for the architecture, recovered rule parameters and verification commands.
 
 ## 7. Validate firewall detection and log rotation
 
-The reported end-to-end validation used WEB01 to attempt a connection to SOC01 on TCP 443, which is not authorized by DMZ-06. FW01 logged the denied traffic on em3, Rsyslog normalized it, and Wazuh raised a repeated-block alert.
+The end-to-end validation used WEB01 to attempt a connection to SOC01 on TCP 443, which is not authorized by DMZ-06. FW01 logged the denied traffic on em3, Rsyslog normalized it, and Wazuh raised a repeated-block alert.
 
-| Field | Reported observation |
+| Field | Observation |
 |---|---|
 | Source / destination | `10.10.20.10` → `10.10.30.10:443` |
 | pfSense action / interface | Block / em3 |
 | Tracker | `1795623733` |
 | Wazuh rule | `87702`, level 10 |
+| Alert timestamp | 6 December 2026, 00:24:59.260 CET |
+| Decoder / collector | `pf` / SOC01 (agent `000`) |
+| Recorded source port | `39088` |
 | Correlation settings | Frequency 18, timeframe 45 s, ignore 240 s |
 
-The test is a useful example of linking a firewall decision to an analyst-visible detection. The rule identifier belongs to the recovered pfSense rule chain (87700/87701/87702); the installed vendor XML, exported on 6 December, confirms this is a native Wazuh correlation rule, not a custom-authored signature. It matches repeated blocks from the same source IP and has a 240-second ignore setting. The vendor MITRE T1110 mapping does not establish that the denial test was credential brute force. Multiple blocked packets can be TCP SYN retransmissions from a single connection attempt. The threshold therefore represents recorded events, not 18 distinct attacks or necessarily 18 sessions.
+The original [alert field export](../assets/evidence/phase-2-monitoring/pfsense-87702.json) confirms the rule, decoder, source, destination, action, tracker and normalized log path. The interface em3 is from the earlier test record, not from the exported JSON. The test links a firewall decision to an analyst-visible detection. The rule identifier belongs to the recovered pfSense rule chain (87700/87701/87702); the installed vendor XML, exported on 6 December, confirms this is a native Wazuh correlation rule, not a custom-authored signature. It matches repeated blocks from the same source IP and has a 240-second ignore setting. The vendor MITRE T1110 mapping does not establish that the denial test was credential brute force. Multiple blocked packets can be TCP SYN retransmissions from a single connection attempt. The threshold therefore represents recorded events, not 18 distinct attacks or necessarily 18 sessions.
 
 I also configured log rotation for the normalized firewall file. The reported test produced `filter.log.1` and a new file owned by `syslog:adm` with mode `0640`; the Logrotate timer was active. This verifies selected rotation behavior, but the installed configuration confirms daily rotation, an additional 20 MiB size trigger when Logrotate runs, seven retained rotations, delayed compression and an Rsyslog HUP after rotation. Continued ingestion after rotation remains to be demonstrated. Auditd has a separate local rotation policy; Wazuh index lifecycle is another separate concern.
 
@@ -231,7 +234,7 @@ The screenshot shows the beginning of the rule in the editor; the full line abov
 | Windows alert ingestion | Observed on both Windows endpoints | M13 |
 | Native and Sysmon raw telemetry | Selected event types reported received | Recovered event records; raw JSON not retained here |
 | Linux monitoring | Selected FIM and web log tests reported successful; Auditd active | M14 platform only; recovered operator results |
-| Firewall log integration | Rsyslog normalization and level-10 alert reported | Recovered test fields and exact Rsyslog/rule export; original alert JSON pending |
+| Firewall log integration | Rsyslog normalization and level-10 alert validated | Exact configuration and [original alert field export](../assets/evidence/phase-2-monitoring/pfsense-87702.json) |
 | Log rotation | Rotated file and permissions reported | Recovered operator result |
 | Suricata | Running in passive IDS mode | M31; detection and transport pending |
 

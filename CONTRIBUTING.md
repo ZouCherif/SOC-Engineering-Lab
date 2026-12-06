@@ -17,6 +17,10 @@ The documentation serves two audiences: a reader discovering the project and an 
 
 Do not create empty future chapters or folders. Add reusable scripts or sanitized configuration files only when there is a concrete implementation to maintain. Keep long commands and identifiers in references or collapsed sections.
 
+## Diagram scope
+
+Keep the README topology a general infrastructure overview (zones, systems, roles and deployment status). Put detailed telemetry flows, port-level dependencies and component-specific diagrams in the relevant chapter or reference. Preserve dated baseline diagrams used as historical evidence.
+
 ## Writing style
 
 Write clear English in the first person when describing completed work. Explain an unfamiliar acronym at first use, then use the technical term consistently. Prefer short paragraphs, descriptive headings, a table for settings and a diagram for relationships. Place validation and the most informative evidence near the configuration it demonstrates.
