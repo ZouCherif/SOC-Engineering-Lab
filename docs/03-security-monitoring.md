@@ -29,7 +29,7 @@ I extended the existing network and identity baseline with SOC01, a dedicated mo
 | Source | Telemetry | Collection path | Status |
 |---|---|---|---|
 | WS01 / DC01 | Windows event channels and Sysmon | Wazuh agents → SOC01 TCP 1514 | Observed / reported validated |
-| WEB01 | Linux system, Auditd, file integrity and Nginx | Wazuh agent → SOC01 TCP 1514 | Reported validated within selected tests |
+| WEB01 | Linux system, Auditd, file integrity and Nginx | Wazuh agent → SOC01 TCP 1514 | Selected FIM, web and audit alert ingestion confirmed |
 | FW01 | Firewall decisions (`filterlog`) | UDP 514 → Rsyslog → local file → Wazuh | Reported validated |
 | FW01 / Suricata | Network alerts and EVE JSON telemetry | Local DMZ sensor; transport to SOC01 pending | Sensor running; events not yet validated |
 
@@ -133,13 +133,13 @@ I extended WEB01 from the Phase 1 Ubuntu host into a monitored application serve
 
 The agent's recovered local configuration collects system events from Journald and selected local sources; the exported `linux-common` group adds the Auditd input. I enabled Auditd, the Linux auditing daemon, and loaded rules to monitor privileged command execution and changes to sensitive identity, SSH, sudo, system service, audit and scheduled-task configuration. The persistent baseline (`50-soc-baseline.rules`) contains 14 rules: two for privileged command execution across b64/b32 and 12 b64 rules for writes and attribute changes to sensitive files or directories. I use `audit-wazuh-c` and `audit-wazuh-w` to classify these events. The command rules require effective UID 0 and a set audit login UID; they do not capture every root daemon or every execution. On 6 December, the loaded rules and persistent definitions were both exported, confirming the selected scope.
 
-The recovered Auditd status reported zero lost events and zero backlog at the time of inspection. That is a point-in-time observation; it does not demonstrate that every audit event is delivered under load. The [Linux reference](reference/security-monitoring.md#ref-linux) records the known audit paths and retention settings.
+The 6 December current-alert inventory for agent 003 confirms 107 rule 80792 command alerts and 237 rule 80730 alerts labeled `Auditd: SELinux permission check`. These counts establish central audit alert ingestion, not that SELinux is enforcing, every command was malicious, or all baseline file-watch rules were tested. The inventory also contains native package, authentication and vulnerability lifecycle alerts (308 rule 23502 entries labeled resolved due to agent or feed updates; not necessarily distinct CVEs or manual fixes). The recovered Auditd status reported zero lost events and zero backlog at the time of inspection. That is a point-in-time observation; it does not demonstrate that every audit event is delivered under load. The [Linux reference](reference/security-monitoring.md#ref-linux) records the known audit paths and retention settings.
 
 ### File integrity monitoring
 
 I configured Wazuh File Integrity Monitoring (FIM) to monitor `/var/www/corp-web` and `/etc/nginx` in real time. Web-content changes can include a diff for investigation; Nginx configuration is monitored without content diffs to limit disclosure. I also retained a periodic scan (43,200 seconds) and scan on start, as recorded during the session.
 
-A controlled create/modify/delete sequence generated the following reported alerts:
+Controlled create/modify/delete sequences in both monitored directories generated the following alerts:
 
 | Action | Wazuh rule |
 |---|---:|
@@ -147,11 +147,11 @@ A controlled create/modify/delete sequence generated the following reported aler
 | Modify a monitored file | 550 |
 | Delete a monitored file | 553 |
 
-This validates the selected FIM lifecycle, not malicious intent. A legitimate deployment can produce the same alerts. The original filenames, timestamps and alert JSON were not recovered in the screenshot archive.
+The original [selected alert fields](../assets/evidence/phase-2-monitoring/web01-fim-nginx.json) recovered from the 5 December daily archive confirm all six expected events: three for `/var/www/corp-web/SOC-FIM-TEST.html` (23:35:03–23:35:17 CET) and three for `/etc/nginx/SOC-FIM-CONFIG-TEST.txt` (23:38:43–23:39:18 CET). The rules and paths match the expected lifecycle. This validates the selected FIM lifecycle, not malicious intent; legitimate deployments can generate the same alerts. Content diffs and change-to-alert latency were not included in the export.
 
 ### Application logging with Nginx
 
-I installed Nginx and deployed web content under `/var/www/corp-web`. The exported site configuration binds HTTP to `10.10.20.10:80`, disables server version disclosure through `server_tokens` and directory listing through `autoindex`, and writes combined access logs and warning-or-higher error logs. The endpoint remains HTTP-only in the documented configuration. Nginx, Auditd and Wazuh Agent were all confirmed active on 6 December; this is a service check, not an additional end-to-end alert test. The agent collects `/var/log/nginx/access.log` and `/var/log/nginx/error.log`. Local requests on WEB01 produced HTTP 200, 403 and 404 responses; Wazuh processed events through the `web-accesslog` and `nginx-errorlog` decoders. The reported alert rules included 31101 for 403/404 access events and 31301 for a 403 error log.
+I installed Nginx and deployed web content under `/var/www/corp-web`. The exported site configuration binds HTTP to `10.10.20.10:80`, disables server version disclosure through `server_tokens` and directory listing through `autoindex`, and writes combined access logs and warning-or-higher error logs. The endpoint remains HTTP-only in the documented configuration. Nginx, Auditd and Wazuh Agent were all confirmed active on 6 December; this is a service check, not an additional end-to-end alert test. The agent collects `/var/log/nginx/access.log` and `/var/log/nginx/error.log`. Local requests on WEB01 produced HTTP 200, 403 and 404 responses; Wazuh processed events through the `web-accesslog` and `nginx-errorlog` decoders. The recovered archive confirms two rule 31101 access-log alerts and one rule 31301 error-log alert at 23:28:25 CET on 5 December. The selected fields omit HTTP status and raw requests, so the exact 200/403/404 outcomes remain historical operator observations.
 
 These tests show application-level visibility. HTTP 403/404 responses alone are not proof of an attack, and the 200 response is a benign baseline rather than evidence of a security alert. The requests were local to WEB01, so they do not validate routed DMZ traffic or the Suricata sensor.
 
@@ -233,7 +233,7 @@ The screenshot shows the beginning of the rule in the editor; the full line abov
 | Restricted agent access | USERS exceptions visible; selected positive and negative port checks reported | M12; operator records |
 | Windows alert ingestion | Observed on both Windows endpoints | M13 |
 | Native and Sysmon raw telemetry | Selected event types reported received | Recovered event records; raw JSON not retained here |
-| Linux monitoring | Selected FIM and web log tests reported successful; Auditd active | M14 platform only; recovered operator results |
+| Linux monitoring | Six FIM lifecycle alerts, three Nginx alerts and central Auditd alert ingestion confirmed | M14 platform; [original selected fields](../assets/evidence/phase-2-monitoring/web01-fim-nginx.json) and [alert inventory](../assets/evidence/phase-2-monitoring/web01-alert-inventory.md) |
 | Firewall log integration | Rsyslog normalization and level-10 alert validated | Exact configuration and [original alert field export](../assets/evidence/phase-2-monitoring/pfsense-87702.json) |
 | Log rotation | Rotated file and permissions reported | Recovered operator result |
 | Suricata | Running in passive IDS mode | M31; detection and transport pending |

@@ -307,7 +307,7 @@ The monitored paths are configuration metadata, not permission to read or publis
 </agent_config>
 ```
 
-Reported alerts: 554 added, 550 modified, 553 deleted. A report_changes diff may contain sensitive application data; only use harmless lab content for this feature. Actual exclusion lists and merged `syscheck` settings need confirmation.
+Recovered alert fields confirm 554 added (level 5), 550 modified (level 7), 553 deleted (level 7) for each of the two test files. All six expected lifecycle alerts are present. A report_changes diff may contain sensitive application data; only use harmless lab content for this feature. Actual exclusion lists and merged `syscheck` settings need confirmation.
 
 ### Nginx telemetry
 
@@ -375,7 +375,24 @@ The explicit address binds this server block to the DMZ IPv4 address; it does no
 </agent_config>
 ```
 
-The 43200-second scan frequency and scan-on-start are historical settings, not present in the exported group file. The local HTTP tests demonstrate server logging, not network IDS inspection. Exact URLs, response bodies and test marker filenames are not available.
+The 43200-second scan frequency and scan-on-start are historical settings, not present in the exported group file. The local HTTP tests demonstrate server logging, not network IDS inspection. Exact HTTP URLs, response bodies and status fields are not present in the selected alert export; FIM marker paths are now confirmed.
+
+### Original alert recovery and validation
+
+The current alerts file on 6 December did not contain the five selected FIM/Nginx rule IDs for agent 003. The daily archive `/var/ossec/logs/alerts/2026/Dec/ossec-alerts-05.json.gz` contained nine matching records. This was an alert-retention boundary, not a reason to reconfigure the agent. The [JSON evidence](../../assets/evidence/phase-2-monitoring/web01-fim-nginx.json) preserves the selected original fields (not full raw events).
+
+| Test | Timestamp (CET, 5 December 2026) | Rule | Level | Object |
+|---|---|---:|---:|---|
+| Error log | 23:28:25.105 | 31301 | 3 | /var/log/nginx/error.log |
+| Access log (two records) | 23:28:25.151 | 31101 | 5 | /var/log/nginx/access.log |
+| Add | 23:35:03.900 | 554 | 5 | /var/www/corp-web/SOC-FIM-TEST.html |
+| Modify | 23:35:13.376 | 550 | 7 | /var/www/corp-web/SOC-FIM-TEST.html |
+| Delete | 23:35:17.709 | 553 | 7 | /var/www/corp-web/SOC-FIM-TEST.html |
+| Add | 23:38:43.080 | 554 | 5 | /etc/nginx/SOC-FIM-CONFIG-TEST.txt |
+| Modify | 23:39:01.705 | 550 | 7 | /etc/nginx/SOC-FIM-CONFIG-TEST.txt |
+| Delete | 23:39:18.306 | 553 | 7 | /etc/nginx/SOC-FIM-CONFIG-TEST.txt |
+
+All records identify WEB01, agent 003, IP 10.10.20.10. Both 31101 records share a timestamp and have different firedtimes values; without raw requests do not count them as distinct attacks. HTTP 200/403/404 status-specific checks remain historical reports. The current-file [alert inventory](../../assets/evidence/phase-2-monitoring/web01-alert-inventory.md) confirms 107 rule 80792 command alerts and 237 rule 80730 alerts; it does not independently verify every monitored path or the precise underlying audit records. Native MITRE and vulnerability labels are not proof of adversarial activity or independent remediations.
 
 ### Verification recipe (WEB01; administrator)
 
@@ -661,13 +678,13 @@ Stable IDs below are assigned during documentation to identify historical observ
 | MON-010 | Windows alert ingestion | WS01 and DC01 alerts in SIEM | Observed | M13 |
 | MON-011 | Native Windows archive events | 4688, 4103, 4104, 1000/1001 received | Reported | Both hosts; archives reset to no |
 | MON-012 | Sysmon event collection | 1, 3, 11, 22 received | Reported | Eight RecordIds above |
-| MON-013 | Auditd running | Active rules; lost/backlog checked | Observed (service and rules); historical 0/0 reported | 6 December terminal exports; central audit alert proof pending |
-| MON-014 | FIM file creation | Rule 554 | Reported | WEB01 |
-| MON-015 | FIM file modification | Rule 550 | Reported | WEB01 |
-| MON-016 | FIM file deletion | Rule 553 | Reported | WEB01 |
+| MON-013 | Auditd running and central ingestion | Active rules; lost/backlog checked; audit alerts | Observed (service, rules and alert inventory); historical 0/0 reported | 6 December terminal exports; 107 command and 237 permission-check alerts |
+| MON-014 | FIM file creation | Rule 554 | Observed | Two marker paths; archived JSON |
+| MON-015 | FIM file modification | Rule 550 | Observed | Two marker paths; archived JSON |
+| MON-016 | FIM file deletion | Rule 553 | Observed | Two marker paths; archived JSON |
 | MON-017 | Local HTTP 200 | Benign success recorded | Reported | WEB01 |
-| MON-018 | Local HTTP 403 | Access/error records; expected alert | Reported | 31101/31301 |
-| MON-019 | Local HTTP 404 | Access record; expected alert | Reported | 31101 |
+| MON-018 | Local HTTP 403 | Access/error records; expected alert | Alert ingestion observed; status reported | 31101/31301 archived JSON omits HTTP status |
+| MON-019 | Local HTTP 404 | Access record; expected alert | Alert ingestion observed; status reported | 31101 archived JSON omits HTTP status |
 | MON-020 | Firewall Syslog direct decoding | Parse received message | Reported failed | RFC3164 and RFC5424 attempts |
 | MON-021 | Normalized firewall ingestion | Native decoder processes normalized event | Observed | Exact configuration and 87702 JSON; raw sample missing |
 | MON-022 | Repeated WEB01 → SOC01:443 deny | Rule 87702 alert | Observed | [Original alert fields](../../assets/evidence/phase-2-monitoring/pfsense-87702.json); level 10, tracker 1795623733 |
@@ -683,14 +700,14 @@ Do not sum mixed observations into an unqualified pass percentage; these rows in
 <a name="ref-closure"></a>
 ## 9. Configuration and evidence closure
 
-The 100-image source archive includes 31 December captures. No primary December screenshot showing the exact Sysmon XML, Auditd/FIM test alerts, Rsyslog template, rule 87702 alert or Logrotate output was present. Recovered operator reports are retained as such unless independently supported by original terminal or JSON exports. The rule 87702 alert, Wazuh localfile block and UFW defaults are now confirmed by the operator's 6 December exports; no screenshot has been fabricated. The existing November evidence remains untouched. See the [evidence index](../../assets/screenshots/phase-2-monitoring/README.md).
+The 100-image source archive includes 31 December captures. No primary December screenshot showing the exact Sysmon XML, Auditd/FIM test alerts, Rsyslog template, rule 87702 alert or Logrotate output was present. Recovered operator reports are retained as such unless independently supported by original terminal or JSON exports. The rule 87702 alert, Wazuh localfile block, UFW defaults, six FIM alerts, three Nginx alerts and central audit alert inventory are now confirmed by the operator's 6 December exports; no screenshot has been fabricated. The existing November evidence remains untouched. See the [evidence index](../../assets/screenshots/phase-2-monitoring/README.md).
 
 | Priority | Needed export | Where / scope |
 |---|---|---|
 | Medium | Sanitized raw and normalized firewall message pair | SOC01/FW01; Rsyslog, localfile, native rules and alert JSON already exported |
 | High | Actual group memberships and effective agent settings | SOC01 and agents; six central group files already exported; omit authentication secrets |
 | High | Actual Sysmon XML, version and selected original event records | WS01/DC01; preserve record IDs and timestamps; sanitize fields |
-| High | FIM, Auditd and web alert evidence; current audit status and effective local/merged agent settings | WEB01 and Wazuh; persistent and loaded audit rules, Nginx site and service status exported; do not copy sensitive file contents |
+| Medium | HTTP status fields, selected raw audit event and effective local/merged agent settings | WEB01 and Wazuh; FIM/Nginx alert fields and audit alert counts recovered; do not copy sensitive file contents |
 | High | Final generated Suricata address groups, enabled categories, EVE and actual loaded custom rule | FW01; export only relevant sanitized portions |
 | Medium | DMZ-06 and port alias | FW01; UFW numbered rules and defaults confirmed |
 | Medium | Postrotate ingestion and Wazuh index lifecycle | SOC01; Logrotate stanza confirmed; preserve original and current test dates |

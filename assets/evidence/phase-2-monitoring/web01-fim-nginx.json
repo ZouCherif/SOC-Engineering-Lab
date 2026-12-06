@@ -1,0 +1,494 @@
+[
+  {
+    "timestamp": "2026-12-05T23:28:25.105+0100",
+    "rule": {
+      "level": 3,
+      "description": "Nginx error message.",
+      "id": "31301",
+      "firedtimes": 1,
+      "mail": false,
+      "groups": [
+        "nginx",
+        "web"
+      ]
+    },
+    "agent": {
+      "id": "003",
+      "name": "WEB01",
+      "ip": "10.10.20.10"
+    },
+    "decoder": {
+      "parent": "nginx-errorlog",
+      "name": "nginx-errorlog"
+    },
+    "location": "/var/log/nginx/error.log",
+    "syscheck": {
+      "path": null,
+      "event": null
+    }
+  },
+  {
+    "timestamp": "2026-12-05T23:28:25.151+0100",
+    "rule": {
+      "level": 5,
+      "description": "Web server 400 error code.",
+      "id": "31101",
+      "firedtimes": 1,
+      "mail": false,
+      "groups": [
+        "web",
+        "accesslog",
+        "attack"
+      ],
+      "pci_dss": [
+        "6.5",
+        "11.4"
+      ],
+      "gdpr": [
+        "IV_35.7.d"
+      ],
+      "nist_800_53": [
+        "SA.11",
+        "SI.4"
+      ],
+      "tsc": [
+        "CC6.6",
+        "CC7.1",
+        "CC8.1",
+        "CC6.1",
+        "CC6.8",
+        "CC7.2",
+        "CC7.3"
+      ]
+    },
+    "agent": {
+      "id": "003",
+      "name": "WEB01",
+      "ip": "10.10.20.10"
+    },
+    "decoder": {
+      "name": "web-accesslog"
+    },
+    "location": "/var/log/nginx/access.log",
+    "syscheck": {
+      "path": null,
+      "event": null
+    }
+  },
+  {
+    "timestamp": "2026-12-05T23:28:25.151+0100",
+    "rule": {
+      "level": 5,
+      "description": "Web server 400 error code.",
+      "id": "31101",
+      "firedtimes": 2,
+      "mail": false,
+      "groups": [
+        "web",
+        "accesslog",
+        "attack"
+      ],
+      "pci_dss": [
+        "6.5",
+        "11.4"
+      ],
+      "gdpr": [
+        "IV_35.7.d"
+      ],
+      "nist_800_53": [
+        "SA.11",
+        "SI.4"
+      ],
+      "tsc": [
+        "CC6.6",
+        "CC7.1",
+        "CC8.1",
+        "CC6.1",
+        "CC6.8",
+        "CC7.2",
+        "CC7.3"
+      ]
+    },
+    "agent": {
+      "id": "003",
+      "name": "WEB01",
+      "ip": "10.10.20.10"
+    },
+    "decoder": {
+      "name": "web-accesslog"
+    },
+    "location": "/var/log/nginx/access.log",
+    "syscheck": {
+      "path": null,
+      "event": null
+    }
+  },
+  {
+    "timestamp": "2026-12-05T23:35:03.900+0100",
+    "rule": {
+      "level": 5,
+      "description": "File added to the system.",
+      "id": "554",
+      "firedtimes": 1,
+      "mail": false,
+      "groups": [
+        "ossec",
+        "syscheck",
+        "syscheck_entry_added",
+        "syscheck_file"
+      ],
+      "pci_dss": [
+        "11.5"
+      ],
+      "gpg13": [
+        "4.11"
+      ],
+      "gdpr": [
+        "II_5.1.f"
+      ],
+      "hipaa": [
+        "164.312.c.1",
+        "164.312.c.2"
+      ],
+      "nist_800_53": [
+        "SI.7"
+      ],
+      "tsc": [
+        "PI1.4",
+        "PI1.5",
+        "CC6.1",
+        "CC6.8",
+        "CC7.2",
+        "CC7.3"
+      ]
+    },
+    "agent": {
+      "id": "003",
+      "name": "WEB01",
+      "ip": "10.10.20.10"
+    },
+    "decoder": {
+      "name": "syscheck_new_entry"
+    },
+    "location": "syscheck",
+    "syscheck": {
+      "path": "/var/www/corp-web/SOC-FIM-TEST.html",
+      "event": "added"
+    }
+  },
+  {
+    "timestamp": "2026-12-05T23:35:13.376+0100",
+    "rule": {
+      "level": 7,
+      "description": "Integrity checksum changed.",
+      "id": "550",
+      "mitre": {
+        "id": [
+          "T1565.001"
+        ],
+        "tactic": [
+          "Impact"
+        ],
+        "technique": [
+          "Stored Data Manipulation"
+        ]
+      },
+      "firedtimes": 1,
+      "mail": false,
+      "groups": [
+        "ossec",
+        "syscheck",
+        "syscheck_entry_modified",
+        "syscheck_file"
+      ],
+      "pci_dss": [
+        "11.5"
+      ],
+      "gpg13": [
+        "4.11"
+      ],
+      "gdpr": [
+        "II_5.1.f"
+      ],
+      "hipaa": [
+        "164.312.c.1",
+        "164.312.c.2"
+      ],
+      "nist_800_53": [
+        "SI.7"
+      ],
+      "tsc": [
+        "PI1.4",
+        "PI1.5",
+        "CC6.1",
+        "CC6.8",
+        "CC7.2",
+        "CC7.3"
+      ]
+    },
+    "agent": {
+      "id": "003",
+      "name": "WEB01",
+      "ip": "10.10.20.10"
+    },
+    "decoder": {
+      "name": "syscheck_integrity_changed"
+    },
+    "location": "syscheck",
+    "syscheck": {
+      "path": "/var/www/corp-web/SOC-FIM-TEST.html",
+      "event": "modified"
+    }
+  },
+  {
+    "timestamp": "2026-12-05T23:35:17.709+0100",
+    "rule": {
+      "level": 7,
+      "description": "File deleted.",
+      "id": "553",
+      "mitre": {
+        "id": [
+          "T1070.004",
+          "T1485"
+        ],
+        "tactic": [
+          "Defense Evasion",
+          "Impact"
+        ],
+        "technique": [
+          "File Deletion",
+          "Data Destruction"
+        ]
+      },
+      "firedtimes": 1,
+      "mail": false,
+      "groups": [
+        "ossec",
+        "syscheck",
+        "syscheck_entry_deleted",
+        "syscheck_file"
+      ],
+      "pci_dss": [
+        "11.5"
+      ],
+      "gpg13": [
+        "4.11"
+      ],
+      "gdpr": [
+        "II_5.1.f"
+      ],
+      "hipaa": [
+        "164.312.c.1",
+        "164.312.c.2"
+      ],
+      "nist_800_53": [
+        "SI.7"
+      ],
+      "tsc": [
+        "PI1.4",
+        "PI1.5",
+        "CC6.1",
+        "CC6.8",
+        "CC7.2",
+        "CC7.3"
+      ]
+    },
+    "agent": {
+      "id": "003",
+      "name": "WEB01",
+      "ip": "10.10.20.10"
+    },
+    "decoder": {
+      "name": "syscheck_deleted"
+    },
+    "location": "syscheck",
+    "syscheck": {
+      "path": "/var/www/corp-web/SOC-FIM-TEST.html",
+      "event": "deleted"
+    }
+  },
+  {
+    "timestamp": "2026-12-05T23:38:43.080+0100",
+    "rule": {
+      "level": 5,
+      "description": "File added to the system.",
+      "id": "554",
+      "firedtimes": 2,
+      "mail": false,
+      "groups": [
+        "ossec",
+        "syscheck",
+        "syscheck_entry_added",
+        "syscheck_file"
+      ],
+      "pci_dss": [
+        "11.5"
+      ],
+      "gpg13": [
+        "4.11"
+      ],
+      "gdpr": [
+        "II_5.1.f"
+      ],
+      "hipaa": [
+        "164.312.c.1",
+        "164.312.c.2"
+      ],
+      "nist_800_53": [
+        "SI.7"
+      ],
+      "tsc": [
+        "PI1.4",
+        "PI1.5",
+        "CC6.1",
+        "CC6.8",
+        "CC7.2",
+        "CC7.3"
+      ]
+    },
+    "agent": {
+      "id": "003",
+      "name": "WEB01",
+      "ip": "10.10.20.10"
+    },
+    "decoder": {
+      "name": "syscheck_new_entry"
+    },
+    "location": "syscheck",
+    "syscheck": {
+      "path": "/etc/nginx/SOC-FIM-CONFIG-TEST.txt",
+      "event": "added"
+    }
+  },
+  {
+    "timestamp": "2026-12-05T23:39:01.705+0100",
+    "rule": {
+      "level": 7,
+      "description": "Integrity checksum changed.",
+      "id": "550",
+      "mitre": {
+        "id": [
+          "T1565.001"
+        ],
+        "tactic": [
+          "Impact"
+        ],
+        "technique": [
+          "Stored Data Manipulation"
+        ]
+      },
+      "firedtimes": 2,
+      "mail": false,
+      "groups": [
+        "ossec",
+        "syscheck",
+        "syscheck_entry_modified",
+        "syscheck_file"
+      ],
+      "pci_dss": [
+        "11.5"
+      ],
+      "gpg13": [
+        "4.11"
+      ],
+      "gdpr": [
+        "II_5.1.f"
+      ],
+      "hipaa": [
+        "164.312.c.1",
+        "164.312.c.2"
+      ],
+      "nist_800_53": [
+        "SI.7"
+      ],
+      "tsc": [
+        "PI1.4",
+        "PI1.5",
+        "CC6.1",
+        "CC6.8",
+        "CC7.2",
+        "CC7.3"
+      ]
+    },
+    "agent": {
+      "id": "003",
+      "name": "WEB01",
+      "ip": "10.10.20.10"
+    },
+    "decoder": {
+      "name": "syscheck_integrity_changed"
+    },
+    "location": "syscheck",
+    "syscheck": {
+      "path": "/etc/nginx/SOC-FIM-CONFIG-TEST.txt",
+      "event": "modified"
+    }
+  },
+  {
+    "timestamp": "2026-12-05T23:39:18.306+0100",
+    "rule": {
+      "level": 7,
+      "description": "File deleted.",
+      "id": "553",
+      "mitre": {
+        "id": [
+          "T1070.004",
+          "T1485"
+        ],
+        "tactic": [
+          "Defense Evasion",
+          "Impact"
+        ],
+        "technique": [
+          "File Deletion",
+          "Data Destruction"
+        ]
+      },
+      "firedtimes": 2,
+      "mail": false,
+      "groups": [
+        "ossec",
+        "syscheck",
+        "syscheck_entry_deleted",
+        "syscheck_file"
+      ],
+      "pci_dss": [
+        "11.5"
+      ],
+      "gpg13": [
+        "4.11"
+      ],
+      "gdpr": [
+        "II_5.1.f"
+      ],
+      "hipaa": [
+        "164.312.c.1",
+        "164.312.c.2"
+      ],
+      "nist_800_53": [
+        "SI.7"
+      ],
+      "tsc": [
+        "PI1.4",
+        "PI1.5",
+        "CC6.1",
+        "CC6.8",
+        "CC7.2",
+        "CC7.3"
+      ]
+    },
+    "agent": {
+      "id": "003",
+      "name": "WEB01",
+      "ip": "10.10.20.10"
+    },
+    "decoder": {
+      "name": "syscheck_deleted"
+    },
+    "location": "syscheck",
+    "syscheck": {
+      "path": "/etc/nginx/SOC-FIM-CONFIG-TEST.txt",
+      "event": "deleted"
+    }
+  }
+]
