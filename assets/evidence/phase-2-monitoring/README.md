@@ -8,8 +8,8 @@ See the [validation register](../../../docs/reference/security-monitoring.md#ref
 - [WEB01 current alert inventory](web01-alert-inventory.md): counts aggregated from the operator's 6 December terminal output for agent 003; evidence of ingestion, not attack frequency.
 
 - [DC01 Sysmon baseline XML](sysmon-baseline.xml): original configuration text exported on 6 December, transcribed without claiming byte-for-byte identity.
-- [DC01 Sysmon local events](dc01-sysmon-events.md): selected original fields from four local Windows event records; manager-side receipt is a separate check.
+- [DC01 Sysmon local events](dc01-sysmon-events.md): selected original fields from four local Windows event records; matching manager records are linked below.
 
-- [WS01 Sysmon local events](ws01-sysmon-events.md): selected original fields from four local Windows event records and active configuration summary; matching manager records remain a separate check.
+- [WS01 Sysmon local events](ws01-sysmon-events.md): selected original fields from four local Windows event records and active configuration summary; matching manager records are linked below.
 
 - [Sysmon manager archive evidence](sysmon-manager-events.json): selected original fields from eight records in `ossec-archive-05.json.gz`, recovered on 6 December. Matches the local records from both Windows hosts. Omitted unrelated fields; not a full raw archive or alert export.

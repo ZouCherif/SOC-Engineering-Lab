@@ -5,7 +5,7 @@
 ![Project status](https://img.shields.io/badge/Status-In%20development-orange)
 ![Infrastructure](https://img.shields.io/badge/Infrastructure-VMware-blue)
 ![Identity](https://img.shields.io/badge/Identity-Active%20Directory-blue)
-![Monitoring](https://img.shields.io/badge/Monitoring-Wazuh%20%2B%20Suricata-blue)
+![Monitoring](https://img.shields.io/badge/Monitoring-Wazuh-blue)
 
 I am building a virtual enterprise network to understand how security controls, endpoint activity and network events can be turned into useful security detections. The project starts with a working corporate environment, then moves toward centralized monitoring, controlled attack simulations, incident investigation and automated response.
 
@@ -15,7 +15,7 @@ I am building a virtual enterprise network to understand how security controls, 
 |---|---|---|
 | [01 — Network infrastructure](docs/01-network-infrastructure.md) | Segmented network, pfSense firewall, Linux server and Windows workstation | Operational baseline |
 | [02 — Active Directory and Windows security](docs/02-active-directory.md) | Corporate identities, domain join, delegated administration, security policies and event logging | Operational baseline |
-| [03 — Security monitoring](docs/03-security-monitoring.md) | Wazuh, Windows and Linux agents, firewall log normalization, passive Suricata sensor | In progress — documented checkpoint |
+| [03 — Security monitoring](docs/03-security-monitoring.md) | Wazuh, Windows and Linux telemetry, firewall log integration | In progress — documented checkpoint |
 | 04 — Detection engineering | Custom rules, controlled simulations and detection validation | Planned |
 | 05 — Security operations | Threat hunting, investigations and response playbooks | Planned |
 | 06 — Detection as code | Python validation framework, regression tests and CI/CD | Planned |
@@ -31,7 +31,7 @@ The lab runs on a Windows host using VMware Workstation Pro. Four separate virtu
 
 | System | Purpose | Status |
 |---|---|---|
-| FW01 | Firewall, routing, DNS, NTP and Suricata DMZ sensor | Deployed; IDS validation pending |
+| FW01 | Firewall, routing, DNS and NTP | Deployed |
 | WEB01 | Ubuntu server in the DMZ, Nginx, Auditd and Wazuh agent | Deployed |
 | WS01 | Windows 11 corporate workstation, Sysmon and Wazuh agent | Deployed |
 | DC01 | Windows Server 2025 domain controller, Sysmon and Wazuh agent | Deployed |
@@ -49,8 +49,7 @@ The lab runs on a Windows host using VMware Workstation Pro. Four separate virtu
 | **11/11 Windows logging scenarios passed** | 15 distinct event IDs, including logons, process execution and directory changes |
 | **Windows telemetry validated within selected scope** | Dashboard alerts from WS01/DC01 and 8/8 matched Sysmon records in the manager archive |
 | **Linux telemetry validated within selected scope** | Six FIM lifecycle alerts across two directories, three Nginx alerts and central Auditd alert ingestion |
-| **Firewall-to-SIEM detection validated** | Native rule 87702, level 10; original alert fields confirm the controlled WEB01 → SOC01 deny test |
-| **Suricata DMZ sensor running** | Passive IDS on em3, blocking disabled; signature and EVE integration not yet validated |
+| **Firewall-to-SIEM detection validated** | Repeated blocked connections correlated using a native Wazuh rule |
 
 For example, I diagnosed an incorrect local administrator group configuration, traced it to a missing target identifier in the Group Policy configuration, corrected it and verified both administrator and standard-user access. See the [investigation](docs/02-active-directory.md#6-delegate-workstation-administration). During monitoring integration, I also separated Syslog transport from decoding by introducing Rsyslog normalization after direct Wazuh decoding failed; see [firewall integration](docs/03-security-monitoring.md#6-integrate-firewall-logs).
 
@@ -59,12 +58,12 @@ For example, I diagnosed an incorrect local administrator group configuration, t
 - Network design: virtual networks, stateful filtering, NAT, DNS and time synchronization.
 - Identity and access management: Active Directory, security groups, Kerberos authentication and least privilege.
 - Windows security: centralized configuration, account lockout, endpoint protection, targeted audit rules and Sysmon telemetry.
-- Security monitoring: Wazuh deployment, scoped agent connectivity, host telemetry, Auditd, file integrity monitoring, web logs, Syslog normalization and passive NIDS deployment.
+- Security monitoring: Wazuh, restricted agent access, Windows and Linux telemetry, file integrity monitoring and firewall log normalization.
 - Security operations: controlled tests, firewall and Windows event analysis, cross-host correlation and troubleshooting.
 
 ## Scope and next milestone
 
-The infrastructure and selected host/firewall monitoring flows are operational within the documented test scope. Phase 2 is not closed: Suricata's custom marker signature, local EVE JSON output and transport to Wazuh still need validation; exact installed configuration exports, retention and broader telemetry regression also remain pending. The [monitoring validation register](docs/reference/security-monitoring.md#ref-tests) distinguishes screenshot evidence, reported results and unfinished tests. Remaining infrastructure checks include post-domain network regression, historical DFSR diagnostics, full RED/WAN/IPv6 isolation and recovery verification.
+Endpoint and firewall monitoring are operational within the documented test scope. The next milestone is network intrusion detection (Suricata), followed by final monitoring validation. Broader network regression, retention and recovery checks remain in the [roadmap](ROADMAP.md).
 
 No comprehensive attack detection coverage, automated response or CI/CD pipeline is claimed. All tests are performed on authorized lab assets. This is a segmented environment, not an air gap or a production security certification.
 

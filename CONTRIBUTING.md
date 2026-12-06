@@ -15,7 +15,7 @@ The documentation serves two audiences: a reader discovering the project and an 
 | assets/screenshots/ | Original evidence and indexes |
 | ROADMAP.md / CHANGELOG.md | Planned work and significant changes |
 
-Do not create empty future chapters or folders. Add reusable scripts or sanitized configuration files only when there is a concrete implementation to maintain. Keep long commands and identifiers in references or collapsed sections.
+Do not create empty future chapters or folders. Keep unfinished implementation notes outside the main walkthrough until the work is validated; track the next milestone in the roadmap. Add reusable scripts or sanitized configuration files only when there is a concrete implementation to maintain. Keep long commands and identifiers in references or collapsed sections.
 
 ## Diagram scope
 
@@ -27,7 +27,7 @@ Write clear English in the first person when describing completed work. Explain 
 
 For commands, identify the machine, privileges, prerequisites and whether the recipe is for a fresh build. Never imply that commands were executed if they are illustrative or reconstructed. Use **Deployed**, **Planned**, **Target**, **Pending verification**, and **Validated** consistently. Keep stable test IDs and historical test scope. Do not equate an expected block with a failed test or a recorded event with a detected attack.
 
-Retain significant troubleshooting when it explains a meaningful decision, diagnostic method or result. Routine installation clicks, typos and resource-tuning attempts are not part of the project narrative.
+Retain significant troubleshooting when it explains a meaningful decision, diagnostic method or result. Routine installation clicks, typos and resource-tuning attempts are not part of the project narrative. Prioritize a small number of screenshots that show meaningful configuration or test results; use original terminal or JSON exports for precise proof rather than duplicating every result as an image.
 
 ## Review checklist
 

@@ -2,7 +2,7 @@
 
 [Project overview](README.md) · [Changelog](CHANGELOG.md)
 
-Implementation backlog, not a list of delivered capabilities. Phase 1 operational baseline is documented; remaining closure checks are tracked below. Phase 2 monitoring checkpoint is documented; next engineering milestone: validate the Suricata sensor and its SIEM integration. Check an item only after implementation, validation and documentation.
+Implementation backlog, not a list of delivered capabilities. Phase 1 operational baseline is documented; remaining closure checks are tracked below. Endpoint and firewall monitoring are documented; the next engineering milestone is to finish and validate network intrusion detection. Check an item only after implementation, validation and documentation.
 
 ## Phase 1 — Network infrastructure and Active Directory
 
@@ -28,10 +28,12 @@ Implementation backlog, not a list of delivered capabilities. Phase 1 operationa
 [Chapter 03 — Security monitoring](docs/03-security-monitoring.md) · [Technical reference and validation register](docs/reference/security-monitoring.md) · [Evidence](assets/screenshots/phase-2-monitoring/README.md)
 
 - [x] Wazuh deployment (all-in-one stack; dashboard observed)
-- [ ] Endpoint telemetry collection — three agents enrolled as reported, selected native Windows tests reported; DC01 baseline XML, both active filter displays and 8/8 selected Sysmon records confirmed end to end; configuration hashes differ and WS01 XML remains pending; six FIM lifecycle alerts, Nginx and Auditd alert ingestion confirmed; remaining endpoint exports, HTTP status-specific evidence and regression pending
-- [ ] Network telemetry collection — pfSense normalization and rule 87702 confirmed by original alert field export; Suricata installed and running on DMZ, positive/negative marker tests, local EVE and SIEM transport pending
-- [ ] Log retention and normalization — pfSense rotation reported; normalization/rotation stanzas exported; post-rotation ingestion and Wazuh retention pending
-- [ ] Verify and sanitize actual deployed configurations, complete evidence register and confirm monitoring scope/limitations
+- [x] Enroll three endpoints and centralize selected Windows and Linux security events (8/8 Sysmon records, 6/6 FIM alerts, Auditd and Nginx ingestion)
+- [x] Integrate pfSense firewall logs and validate a native repeated-block alert
+- [x] Configure local log normalization and rotation (rotation reported; configuration exported)
+- [ ] Complete and validate network intrusion detection with Suricata; document only after end-to-end testing
+- [ ] Verify post-rotation ingestion, Wazuh retention and broader telemetry regression
+- [ ] Confirm remaining configuration and evidence gaps before Phase 2 closure ([validation register](docs/reference/security-monitoring.md#ref-tests))
 
 ## Phase 3 - Detection Engineering
 
@@ -66,4 +68,4 @@ Implementation backlog, not a list of delivered capabilities. Phase 1 operationa
 
 Chapter numbers follow the chronological reading path; implementation phases retain the original project numbering. Each phase requires a documented scope, verified configuration, positive and negative tests where applicable, evidence, known limitations and recovery considerations. Update the architecture and README as implementation changes. See the [documentation and change workflow](CONTRIBUTING.md).
 
-Planned technologies: Wazuh, Sysmon, auditd, Suricata, Sigma (rule translation or equivalent implementation as needed), MITRE ATT&CK, Atomic Red Team, Python, REST APIs, GitHub Actions and Ansible (if useful). Active Directory, native Windows logging and Wazuh are operational within the documented scope. Sysmon and Linux monitoring are deployed and validated within the selected documented scope; Suricata is running in IDS mode. End-to-end network IDS validation, comprehensive detection engineering, automated response and CI remain pending.
+Planned technologies: Wazuh, Sysmon, auditd, Suricata, Sigma (rule translation or equivalent implementation as needed), MITRE ATT&CK, Atomic Red Team, Python, REST APIs, GitHub Actions and Ansible (if useful). Active Directory, native Windows logging and Wazuh are operational within the documented scope. Sysmon and Linux monitoring are deployed and validated within the selected documented scope. Network IDS validation, comprehensive detection engineering, automated response and CI remain pending.
